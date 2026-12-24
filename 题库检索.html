@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="2026 军事理论题库离线检索程序，可按关键词、题型和题号查找题目。">
+<title>2026 军事理论题库检索</title>
+<style>
+:root {
+  --navy: #002FA7;
+  --navy-deep: #001D63;
+  --teal: #1445C9;
+  --gold: #9CC4FF;
+  --ink: #0B1D4D;
+  --body: #2B4272;
+  --muted: #6277A3;
+  --paper: #F1F5FF;
+  --card: #FCFDFF;
+  --line: #D4DFF3;
+  --soft: #F3F7FF;
+  --sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  --serif: "STZhongsong", "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 28%, rgba(0, 71, 255, .07), transparent 28rem),
+    radial-gradient(circle at 92% 75%, rgba(0, 47, 167, .06), transparent 30rem),
+    var(--paper);
+  font-family: var(--sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input { font: inherit; }
+button { color: inherit; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+button:focus-visible, input:focus-visible, a:focus-visible {
+  outline: 3px solid rgba(0, 65, 210, .70);
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+
+.shell {
+  width: min(1100px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 0 102px;
+  color: #F4F8FF;
+  background:
+    radial-gradient(circle at 82% 16%, rgba(105, 170, 255, .30), transparent 23rem),
+    linear-gradient(138deg, #001850 0%, #002FA7 49%, #0A46D7 100%);
+}
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero::before {
+  width: 520px;
+  height: 520px;
+  right: -125px;
+  top: -255px;
+  border: 1px solid rgba(186, 216, 255, .20);
+  box-shadow:
+    0 0 0 68px rgba(186, 216, 255, .06),
+    0 0 0 136px rgba(186, 216, 255, .035);
+}
+.hero::after {
+  width: 180px;
+  height: 180px;
+  left: -70px;
+  bottom: -110px;
+  border: 1px solid rgba(186, 216, 255, .18);
+}
+.hero-inner { position: relative; z-index: 1; }
+.topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #F1F6FF;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+.brand-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(153, 199, 255, .78);
+  border-radius: 50%;
+  color: var(--gold);
+  background: rgba(255, 255, 255, .035);
+}
+.brand-seal svg { width: 19px; height: 19px; }
+.offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  color: #DDE9FF;
+  border: 1px solid rgba(170, 205, 255, .32);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .045);
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+.offline .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #78C8FF;
+  box-shadow: 0 0 0 4px rgba(120, 200, 255, .20);
+}
+.hero-copy { padding-top: 42px; max-width: 720px; }
+.eyebrow {
+  margin: 0 0 8px;
+  color: #9CC4FF;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2.5rem, 6vw, 4.3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: .045em;
+}
+.hero-copy > p:last-child {
+  max-width: 610px;
+  margin: 15px 0 0;
+  color: #C7DBFF;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+main { position: relative; z-index: 2; padding-bottom: 72px; }
+.search-card {
+  margin-top: -63px;
+  padding: 25px 28px 22px;
+  border: 1px solid rgba(148, 183, 249, .48);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow:
+    0 22px 60px rgba(0, 24, 99, .18),
+    0 3px 8px rgba(0, 24, 99, .06);
+}
+.search-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.search-heading label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.kbd-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #768BB6;
+  font-size: 11px;
+}
+kbd {
+  padding: 1px 6px;
+  color: #536CA3;
+  background: #F2F6FF;
+  border: 1px solid #D2DFF5;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: 11px/1.6 var(--sans);
+}
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 63px;
+  border: 1.5px solid #C6D7F2;
+  border-radius: 13px;
+  background: #F7FAFF;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.search-field:focus-within {
+  border-color: var(--teal);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(0, 47, 167, .13);
+}
+.search-icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin-left: 18px;
+  color: var(--teal);
+}
+#queryInput {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 60px;
+  padding: 0 48px 0 14px;
+  color: var(--ink);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 500;
+}
+#queryInput::placeholder { color: #8C9EC2; font-weight: 400; }
+#queryInput::-webkit-search-cancel-button { display: none; }
+.clear-query {
+  position: absolute;
+  right: 13px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #6B82AF;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.clear-query:hover { color: var(--ink); background: #E7EFFF; }
+.clear-query svg { width: 17px; height: 17px; }
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.examples-label { margin-right: 2px; color: #7C8FB7; font-size: 12px; }
+.example-chip {
+  padding: 4px 11px;
+  color: #46619D;
+  border: 1px solid #D0DDF5;
+  border-radius: 999px;
+  background: #F6F9FF;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease, transform .15s ease;
+}
+.example-chip:hover { color: var(--teal); border-color: #79A5FF; background: #EAF2FF; transform: translateY(-1px); }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px 22px;
+  margin-top: 18px;
+  padding-top: 17px;
+  border-top: 1px solid #E1EAFA;
+}
+.filter-cluster { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.filter-label { color: #6D84B0; font-size: 12px; font-weight: 600; letter-spacing: .05em; }
+.type-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #DAE6F8;
+  border-radius: 10px;
+  background: #ECF2FD;
+}
+.type-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  color: #46639B;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.type-tab .count { color: #7D92BA; font-size: 11px; font-weight: 500; }
+.type-tab:hover { color: var(--ink); }
+.type-tab[aria-pressed="true"] {
+  color: #FFFFFF;
+  background: var(--navy);
+  box-shadow: 0 2px 5px rgba(0, 35, 128, .25);
+}
+.type-tab[aria-pressed="true"] .count { color: #C4D8FF; }
+.toolbar-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.number-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #6A82AF;
+  font-size: 12px;
+}
+#numberFilter {
+  width: 75px;
+  height: 35px;
+  padding: 3px 8px 3px 11px;
+  color: var(--ink);
+  border: 1px solid #CDDCF4;
+  border-radius: 8px;
+  background: #F6F9FF;
+  font-size: 13px;
+}
+#numberFilter:focus { border-color: var(--teal); outline: 0; box-shadow: 0 0 0 3px rgba(0, 47, 167, .12); }
+.reset-btn {
+  padding: 7px 11px;
+  color: var(--teal);
+  border: 1px solid #B4CDF4;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.reset-btn:hover:not(:disabled) { background: #E8F1FF; border-color: #5C8DE9; }
+.reset-btn:disabled { color: #95A8CC; border-color: #D9E3F3; cursor: default; }
+
+.results-section { padding-top: 30px; }
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding: 31px 34px;
+  border: 1px dashed #B8CCF0;
+  border-radius: 17px;
+  background: rgba(249, 252, 255, .78);
+}
+.welcome-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  color: var(--teal);
+  border: 1px solid #B9D0F5;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #F8FBFF, #E7F0FF);
+  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .42);
+}
+.welcome-icon svg { width: 36px; height: 36px; }
+.welcome h2 { margin: 0 0 5px; font-family: var(--serif); font-size: 23px; letter-spacing: .025em; }
+.welcome p { margin: 0; max-width: 730px; color: #566FA2; font-size: 14px; line-height: 1.85; }
+.welcome-stats {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0;
+  margin-left: auto;
+  padding-left: 25px;
+  border-left: 1px solid #CBDAF3;
+}
+.welcome-stat { min-width: 77px; padding: 0 15px; text-align: center; }
+.welcome-stat:last-child { padding-right: 0; }
+.welcome-stat strong { display: block; color: var(--navy); font: 700 25px/1.3 var(--serif); }
+.welcome-stat span { color: #7087B3; font-size: 11px; letter-spacing: .04em; }
+
+.result-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 2px 2px 15px;
+}
+.result-bar h2 { margin: 0; font-family: var(--serif); font-size: 25px; line-height: 1.35; letter-spacing: .03em; }
+.result-summary { margin: 4px 0 0; color: #627CA9; font-size: 13px; }
+.result-summary strong { color: var(--teal); font-weight: 700; }
+.answers-note { color: #758CB6; font-size: 11px; text-align: right; line-height: 1.65; }
+.result-list { display: grid; gap: 13px; }
+.q-card {
+  position: relative;
+  padding: 20px 23px 15px;
+  border: 1px solid #D2DFF3;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 3px 10px rgba(0, 31, 112, .065);
+  animation: rise .22s ease both;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.q-card::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 20px;
+  bottom: 20px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #6C9CFF;
+  opacity: .55;
+}
+.q-card[data-type="single"]::before { background: #002FA7; }
+.q-card[data-type="multiple"]::before { background: #3469E0; }
+.q-card[data-type="judgement"]::before { background: #72A5FF; }
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.card-head-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.badge.single { color: #002FA7; border-color: #AFC8FF; background: #E7F0FF; }
+.badge.multiple { color: #1B49B3; border-color: #BFD5FF; background: #EBF3FF; }
+.badge.judgement { color: #3763C2; border-color: #CCDEFA; background: #F0F5FF; }
+.question-no { color: var(--ink); font-size: 13px; font-weight: 700; }
+.source-page { color: #7088B4; font-size: 11.5px; white-space: nowrap; }
+.stem { margin: 0; color: #0A1D4D; font-size: 16.5px; font-weight: 600; line-height: 1.85; letter-spacing: .006em; overflow-wrap: anywhere; }
+mark {
+  padding: 0 1px;
+  color: inherit;
+  border-radius: 2px;
+  background: linear-gradient(transparent 35%, #AED4FF 35%, #AED4FF 91%, transparent 91%);
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 11px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 11px;
+  color: #2A4274;
+  border: 1px solid #DEE9F9;
+  border-radius: 8px;
+  background: #F5F9FF;
+  font-size: 14.5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.option-letter {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  margin-top: 1px;
+  color: #1D478F;
+  border: 1px solid #C7DAF5;
+  border-radius: 6px;
+  background: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.card-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px dashed #DBE5F6;
+}
+.answer-toggle, .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.answer-toggle { color: var(--teal); border: 1px solid #B4CFF6; background: #EDF4FF; }
+.answer-toggle:hover { border-color: #4D83E9; background: #E2EDFF; }
+.answer-toggle svg { width: 14px; height: 14px; transition: transform .18s ease; }
+.answer-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.copy-btn { color: #607BA9; border: 1px solid transparent; background: transparent; }
+.copy-btn:hover { color: var(--ink); border-color: #D4E0F5; background: #F3F8FF; }
+.answer-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 9px;
+  padding: 10px 14px;
+  border-left: 3px solid #002FA7;
+  border-radius: 0 8px 8px 0;
+  background: #E7F1FF;
+  animation: rise .18s ease both;
+}
+.answer-caption { color: #405F9B; font-size: 12px; }
+.answer-code { color: #002FA7; font-size: 18px; font-weight: 800; letter-spacing: .12em; }
+.answer-origin { margin-left: auto; color: #6683B2; font-size: 11px; }
+
+.no-results {
+  padding: 43px 24px;
+  text-align: center;
+  border: 1px dashed #BDD0EF;
+  border-radius: 15px;
+  background: rgba(248, 251, 255, .82);
+}
+.no-results-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  color: #6F86B0;
+  border: 1px solid #CADAF3;
+  border-radius: 50%;
+  background: #F3F8FF;
+}
+.no-results-icon svg { width: 26px; height: 26px; }
+.no-results h3 { margin: 12px 0 3px; font-family: var(--serif); font-size: 21px; }
+.no-results p { max-width: 520px; margin: 0 auto; color: #627BA9; font-size: 13.5px; line-height: 1.75; }
+
+.site-footer {
+  margin-top: 52px;
+  padding: 22px 0 27px;
+  color: #6C84AE;
+  border-top: 1px solid #D3DFF2;
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: center;
+}
+.site-footer strong { color: #28498F; font-weight: 600; }
+
+@media (max-width: 800px) {
+  .welcome { align-items: flex-start; flex-wrap: wrap; gap: 15px; padding: 24px 22px; }
+  .welcome-icon { width: 55px; height: 55px; border-radius: 15px; }
+  .welcome-icon svg { width: 29px; height: 29px; }
+  .welcome-stats { flex-basis: 100%; margin: 2px 0 0; padding: 14px 0 0; border-left: 0; border-top: 1px solid #CEDCF4; }
+  .welcome-stat:first-child { padding-left: 0; }
+  .welcome-stat { text-align: left; }
+  .options { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .shell { width: calc(100% - 26px); }
+  .hero { padding: 21px 0 88px; }
+  .hero-copy { padding-top: 32px; }
+  .hero-copy > p:last-child { font-size: 13.5px; }
+  .brand { font-size: 12px; letter-spacing: .07em; }
+  .offline { padding: 5px 10px; font-size: 11px; }
+  .search-card { padding: 20px 16px 17px; border-radius: 15px; margin-top: -54px; }
+  .kbd-hint { display: none; }
+  #queryInput { padding-left: 12px; padding-right: 43px; font-size: 16px; }
+  .search-icon { margin-left: 13px; width: 21px; height: 21px; }
+  .toolbar { align-items: flex-start; gap: 12px; }
+  .filter-cluster { display: block; width: 100%; }
+  .filter-label { display: block; margin-bottom: 6px; }
+  .type-tabs { display: flex; width: 100%; }
+  .type-tab { flex: 1 1 auto; justify-content: center; padding: 7px 8px; font-size: 12px; }
+  .type-tab .count { display: none; }
+  .toolbar-actions { width: 100%; justify-content: space-between; margin-left: 0; }
+  .result-bar { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .answers-note { text-align: left; }
+  .q-card { padding: 17px 16px 13px; }
+  .q-card::before { top: 17px; bottom: 17px; }
+  .stem { font-size: 15.5px; }
+  .option { font-size: 14px; padding: 8px 9px; }
+  .source-page { font-size: 10.5px; }
+  .answer-origin { flex-basis: 100%; margin-left: 0; }
+  .welcome { padding: 21px 17px; }
+  .welcome h2 { font-size: 20px; }
+  .welcome-stat { min-width: 0; padding: 0 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shell hero-inner">
+    <div class="topline">
+      <div class="brand">
+        <span class="brand-seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.65 5.37 5.93.86-4.29 4.18 1.01 5.9L12 16.72l-5.3 2.79 1.01-5.9L3.42 9.43l5.93-.86L12 3.2z"/></svg>
+        </span>
+        <span>2026 · 军事理论</span>
+      </div>
+      <div class="offline"><span class="dot"></span>离线可用</div>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow">Question Bank · Search</p>
+      <h1>题库检索</h1>
+      <p>输入关键词，从 240 道题中快速定位原文。题干与选项均可检索，原卷参考答案直接显示。</p>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="search-card" aria-labelledby="searchLabel">
+    <div class="search-heading">
+      <label id="searchLabel" for="queryInput">关键词检索</label>
+      <span class="kbd-hint"><kbd>Ctrl</kbd><span>+</span><kbd>K</kbd><span>快速聚焦</span></span>
+    </div>
+    <div class="search-field">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l4.6 4.6"/></svg>
+      <input id="queryInput" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="搜索题干或选项，例如：福建舰、总体国家安全观、网络安全" aria-describedby="searchTip">
+      <button id="clearQuery" class="clear-query" type="button" aria-label="清空关键词" title="清空关键词" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="examples" id="examples" aria-label="示例关键词">
+      <span class="examples-label">试试</span>
+      <button class="example-chip" type="button" data-query="福建舰">福建舰</button>
+      <button class="example-chip" type="button" data-query="国防动员">国防动员</button>
+      <button class="example-chip" type="button" data-query="总体国家安全观">总体国家安全观</button>
+      <button class="example-chip" type="button" data-query="网络安全">网络安全</button>
+      <button class="example-chip" type="button" data-query="歼-20">歼-20</button>
+    </div>
+    <div class="toolbar">
+      <div class="filter-cluster">
+        <span class="filter-label">题型</span>
+        <div class="type-tabs" id="typeTabs" role="group" aria-label="按题型筛选">
+          <button class="type-tab" type="button" data-type="all" aria-pressed="true">全部<span class="count">240</span></button>
+          <button class="type-tab" type="button" data-type="single" aria-pressed="false">单选<span class="count">100</span></button>
+          <button class="type-tab" type="button" data-type="multiple" aria-pressed="false">多选<span class="count">80</span></button>
+          <button class="type-tab" type="button" data-type="judgement" aria-pressed="false">判断<span class="count">60</span></button>
+        </div>
+      </div>
+      <div class="toolbar-actions">
+        <label class="number-filter" for="numberFilter">题号
+          <input id="numberFilter" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="不限" autocomplete="off">
+        </label>
+        <button class="reset-btn" id="resetBtn" type="button" disabled>清除条件</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="results-section" aria-labelledby="resultTitle">
+    <div id="welcome" class="welcome">
+      <div class="welcome-icon" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="5.5" width="20" height="26" rx="3"/><path d="M13.5 12h10M13.5 17h10M13.5 22h6"/><circle cx="25" cy="25.5" r="5.3" fill="#edf4ee"/><path d="M28.9 29.4l4.3 4.3"/></svg>
+      </div>
+      <div>
+        <h2>输入关键词，开始找题</h2>
+        <p id="searchTip">支持题干和选项内容；多个关键词用空格隔开，会同时匹配。也可以只按题型或题号浏览。</p>
+      </div>
+      <div class="welcome-stats" aria-label="题库规模">
+        <div class="welcome-stat"><strong>240</strong><span>题库总数</span></div>
+        <div class="welcome-stat"><strong>100</strong><span>单选</span></div>
+        <div class="welcome-stat"><strong>80</strong><span>多选</span></div>
+        <div class="welcome-stat"><strong>60</strong><span>判断</span></div>
+      </div>
+    </div>
+
+    <div id="resultArea" hidden>
+      <div class="result-bar">
+        <div>
+          <h2 id="resultTitle">检索结果</h2>
+          <p class="result-summary" id="resultSummary" role="status" aria-live="polite"></p>
+        </div>
+        <div class="answers-note">参考答案来自原卷，已直接显示<br>可按题核对，仅作检索辅助</div>
+      </div>
+      <div class="result-list" id="resultList"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell">
+    <strong>数据来源</strong>：《2026 军事理论题库》扫描件 · 18 页 · 240 题<br>
+    题目经 OCR 识别并对照原图校对；原卷参考答案未重新作答，仅供检索核对。
+  </div>
+</footer>
+
+<script id="bank-data" type="application/json">{"meta":{"title":"2026 军事理论题库","sourceFile":"2026军事理论题库.pdf","sourcePages":18,"total":240,"counts":{"single":100,"multiple":80,"judgement":60},"answers":"题目与参考答案均来自原卷；搜索结果显示原卷参考答案，未重新作答。"},"questions":[{"id":"single-1","type":"single","typeLabel":"单项选择题","number":1,"stem":"我国是一个陆海兼备的国家，陆地边界线总长约为（）。","options":[{"key":"A","text":"2.2万千米"},{"key":"B","text":"1.8万千米"},{"key":"C","text":"1.4万千米"},{"key":"D","text":"3.2万千米"}],"answer":"A","pageStart":1,"pageEnd":1},{"id":"single-2","type":"single","typeLabel":"单项选择题","number":2,"stem":"习近平总书记指出，我们捍卫和平、维护安全、慑止战争的手段和选择有多种多样，但（）始终是保底手段。","options":[{"key":"A","text":"外交手段"},{"key":"B","text":"经济手段"},{"key":"C","text":"军事手段"},{"key":"D","text":"舆论手段"}],"answer":"C","pageStart":1,"pageEnd":1},{"id":"single-3","type":"single","typeLabel":"单项选择题","number":3,"stem":"《中华人民共和国国防动员法》于哪一年由全国人大常委会审议通过？","options":[{"key":"A","text":"2008年"},{"key":"B","text":"2010年"},{"key":"C","text":"2012年"},{"key":"D","text":"2015年"}],"answer":"B","pageStart":1,"pageEnd":1},{"id":"single-4","type":"single","typeLabel":"单项选择题","number":4,"stem":"信息化作战平台的核心是（）。","options":[{"key":"A","text":"运载投送功能"},{"key":"B","text":"信息化武器控制系统"},{"key":"C","text":"隐身设计"},{"key":"D","text":"大载弹量"}],"answer":"B","pageStart":1,"pageEnd":1},{"id":"single-5","type":"single","typeLabel":"单项选择题","number":5,"stem":"演习环境下，敌方实施电磁干扰，会直接造成（）。","options":[{"key":"A","text":"我方无线电通信、导航、雷达信号受到扰乱压制"},{"key":"B","text":"直接摧毁我方硬件装备"},{"key":"C","text":"消除战场一切噪音"},{"key":"D","text":"自动破译我方全部密码"}],"answer":"A","pageStart":1,"pageEnd":1},{"id":"single-6","type":"single","typeLabel":"单项选择题","number":6,"stem":"我国国防活动实行的领导方式是（）。","options":[{"key":"A","text":"分散领导"},{"key":"B","text":"统一领导"},{"key":"C","text":"分区领导"},{"key":"D","text":"自主领导"}],"answer":"B","pageStart":1,"pageEnd":1},{"id":"single-7","type":"single","typeLabel":"单项选择题","number":7,"stem":"我国在海上与（）个国家相邻或相向。","options":[{"key":"A","text":"7"},{"key":"B","text":"8"},{"key":"C","text":"6"},{"key":"D","text":"9"}],"answer":"B","pageStart":1,"pageEnd":1},{"id":"single-8","type":"single","typeLabel":"单项选择题","number":8,"stem":"第一次技术革命标志是蒸汽机发明应用，促使战争形态向（）过渡。","options":[{"key":"A","text":"冷兵器战争"},{"key":"B","text":"热兵器战争"},{"key":"C","text":"机械化战争"},{"key":"D","text":"信息化战争"}],"answer":"B","pageStart":1,"pageEnd":1},{"id":"single-9","type":"single","typeLabel":"单项选择题","number":9,"stem":"我国大陆海岸线总长约为（）。","options":[{"key":"A","text":"2.2万千米"},{"key":"B","text":"1.4万千米"},{"key":"C","text":"1.8万千米"},{"key":"D","text":"3.6万千米"}],"answer":"C","pageStart":1,"pageEnd":1,"numberNote":"题号在扫描件上清晰可见，由原卷顺序确认。"},{"id":"single-10","type":"single","typeLabel":"单项选择题","number":10,"stem":"下列不属于新军事革命带来军队体制编制变革的是（）。","options":[{"key":"A","text":"军队规模适度化"},{"key":"B","text":"指挥体制扁平化"},{"key":"C","text":"作战编制模块化"},{"key":"D","text":"军队人员全部文职化"}],"answer":"D","pageStart":1,"pageEnd":1},{"id":"single-11","type":"single","typeLabel":"单项选择题","number":11,"stem":"传统安全威胁一般是指（）所面临的外部武力威胁。","options":[{"key":"A","text":"国家经济发展"},{"key":"B","text":"国家文化繁荣"},{"key":"C","text":"国家主权独立、领土完整"},{"key":"D","text":"国家社会稳定"}],"answer":"C","pageStart":1,"pageEnd":1},{"id":"single-12","type":"single","typeLabel":"单项选择题","number":12,"stem":"新军事革命是以（）为核心广泛应用，引起军事领域多方面根本变革。","options":[{"key":"A","text":"生物技术"},{"key":"B","text":"信息技术"},{"key":"C","text":"航天技术"},{"key":"D","text":"微电子技术"}],"answer":"B","pageStart":1,"pageEnd":1},{"id":"single-13","type":"single","typeLabel":"单项选择题","number":13,"stem":"我国陆地与（）个国家相接壤。","options":[{"key":"A","text":"13"},{"key":"B","text":"15"},{"key":"C","text":"16"},{"key":"D","text":"14"}],"answer":"D","pageStart":1,"pageEnd":2},{"id":"single-14","type":"single","typeLabel":"单项选择题","number":14,"stem":"我军战斗机的命名代号是（）。","options":[{"key":"A","text":"J"},{"key":"B","text":"JH"},{"key":"C","text":"H"},{"key":"D","text":"KJ"}],"answer":"A","pageStart":2,"pageEnd":2},{"id":"single-15","type":"single","typeLabel":"单项选择题","number":15,"stem":"一切国家机关和武装力量、各政党和各人民团体、企业事业组织、社会组织和其他组织，都应当支持和依法参与（）。","options":[{"key":"A","text":"经济建设"},{"key":"B","text":"国防建设"},{"key":"C","text":"文化建设"},{"key":"D","text":"社会建设"}],"answer":"B","pageStart":2,"pageEnd":2},{"id":"single-16","type":"single","typeLabel":"单项选择题","number":16,"stem":"中华人民共和国奉行的国防政策是（）。","options":[{"key":"A","text":"进攻性国防政策"},{"key":"B","text":"防御性国防政策"},{"key":"C","text":"中立性国防政策"},{"key":"D","text":"扩张性国防政策"}],"answer":"B","pageStart":2,"pageEnd":2},{"id":"single-17","type":"single","typeLabel":"单项选择题","number":17,"stem":"要坚持用打仗的标准推进军事斗争准备，不断强化官兵当兵打仗、带兵打仗、练兵打仗思想，坚持从（）从难从严训练部队，打赢信息化条件下局部战争能力为核心的完成多样化任务能力。","options":[{"key":"A","text":"实战需要出发"},{"key":"B","text":"未来局部冲突出发"},{"key":"C","text":"未来大战出发"},{"key":"D","text":"复杂电磁化战争"}],"answer":"A","pageStart":2,"pageEnd":2},{"id":"single-18","type":"single","typeLabel":"单项选择题","number":18,"stem":"军事革命相较于军事变革，内容和范畴（）。","options":[{"key":"A","text":"更加宽泛复杂"},{"key":"B","text":"完全等同"},{"key":"C","text":"范围更小"},{"key":"D","text":"没有本质区别"}],"answer":"A","pageStart":2,"pageEnd":2},{"id":"single-19","type":"single","typeLabel":"单项选择题","number":19,"stem":"下列哪项不属于第四代战斗机的典型特征？","options":[{"key":"A","text":"隐身"},{"key":"B","text":"超音速巡航"},{"key":"C","text":"超机动性"},{"key":"D","text":"以机炮为主要武器"}],"answer":"D","pageStart":2,"pageEnd":2},{"id":"single-20","type":"single","typeLabel":"单项选择题","number":20,"stem":"国防动员的核心是（）。","options":[{"key":"A","text":"国民经济动员"},{"key":"B","text":"人民防空动员"},{"key":"C","text":"武装力量动员"},{"key":"D","text":"政治动员"}],"answer":"C","pageStart":2,"pageEnd":2},{"id":"single-21","type":"single","typeLabel":"单项选择题","number":21,"stem":"《中华人民共和国国防法》于哪一年修订通过？","options":[{"key":"A","text":"1997年"},{"key":"B","text":"2009年"},{"key":"C","text":"2020年"},{"key":"D","text":"2021年"}],"answer":"C","pageStart":2,"pageEnd":2},{"id":"single-22","type":"single","typeLabel":"单项选择题","number":22,"stem":"国家的主权、统一、领土完整、安全和发展利益遭受威胁时，由（）决定全国总动员或者局部动员。","options":[{"key":"A","text":"国务院"},{"key":"B","text":"中央军事委员会"},{"key":"C","text":"全国人民代表大会常务委员会"},{"key":"D","text":"国家主席"}],"answer":"C","pageStart":2,"pageEnd":2},{"id":"single-23","type":"single","typeLabel":"单项选择题","number":23,"stem":"我国首款第四代重型隐身战斗机是（）。","options":[{"key":"A","text":"歼-10"},{"key":"B","text":"歼-11"},{"key":"C","text":"歼-16"},{"key":"D","text":"歼-20"}],"answer":"D","pageStart":2,"pageEnd":2},{"id":"single-24","type":"single","typeLabel":"单项选择题","number":24,"stem":"轰-6K/N“战神”中型轰炸机的最大载弹量为（）。","options":[{"key":"A","text":"5吨"},{"key":"B","text":"10吨"},{"key":"C","text":"15吨"},{"key":"D","text":"20吨"}],"answer":"C","pageStart":2,"pageEnd":2},{"id":"single-25","type":"single","typeLabel":"单项选择题","number":25,"stem":"国防的主体是（）。","options":[{"key":"A","text":"中国共产党"},{"key":"B","text":"国家"},{"key":"C","text":"人民军队"},{"key":"D","text":"全体公民"}],"answer":"B","pageStart":2,"pageEnd":2},{"id":"single-26","type":"single","typeLabel":"单项选择题","number":26,"stem":"保卫祖国、抵抗侵略是中华人民共和国（）的神圣职责。","options":[{"key":"A","text":"每一个军人"},{"key":"B","text":"每一个公民"},{"key":"C","text":"每一个党员"},{"key":"D","text":"每一个干部"}],"answer":"B","pageStart":2,"pageEnd":3},{"id":"single-27","type":"single","typeLabel":"单项选择题","number":27,"stem":"航空母舰飞行甲板被毁伤后，最直接的后果是（）。","options":[{"key":"A","text":"舰体下沉"},{"key":"B","text":"舰载机无法起降，丧失作战能力"},{"key":"C","text":"动力系统失效"},{"key":"D","text":"雷达损坏"}],"answer":"B","pageStart":3,"pageEnd":3},{"id":"single-28","type":"single","typeLabel":"单项选择题","number":28,"stem":"党的二十大报告指出：要研究掌握（）战争特点规律，创新军事战略指导，发展人民战争战略战术。","options":[{"key":"A","text":"实战化科技化"},{"key":"B","text":"实战化智能化"},{"key":"C","text":"信息化科技化"},{"key":"D","text":"信息化智能化"}],"answer":"D","pageStart":3,"pageEnd":3},{"id":"single-29","type":"single","typeLabel":"单项选择题","number":29,"stem":"当前我国科技安全面临的威胁与挑战，主要包括科技基础薄弱、科技信息泄露、风险防范能力不足及（）等。","options":[{"key":"A","text":"人才流失"},{"key":"B","text":"粮食短缺"},{"key":"C","text":"能源枯竭"},{"key":"D","text":"环境污染"}],"answer":"A","pageStart":3,"pageEnd":3},{"id":"single-30","type":"single","typeLabel":"单项选择题","number":30,"stem":"全国总动员或者局部动员的动员令由（）发布。","options":[{"key":"A","text":"国务院总理"},{"key":"B","text":"中央军委主席"},{"key":"C","text":"中华人民共和国主席"},{"key":"D","text":"全国人大常委会委员长"}],"answer":"C","pageStart":3,"pageEnd":3},{"id":"single-31","type":"single","typeLabel":"单项选择题","number":31,"stem":"国防是国家（）的安全保障。","options":[{"key":"A","text":"生存与发展"},{"key":"B","text":"经济与政治"},{"key":"C","text":"文化与教育"},{"key":"D","text":"科技与军事"}],"answer":"A","pageStart":3,"pageEnd":3},{"id":"single-32","type":"single","typeLabel":"单项选择题","number":32,"stem":"福建舰相对于山东舰最大的技术进步是（）。","options":[{"key":"A","text":"核动力"},{"key":"B","text":"电磁弹射器"},{"key":"C","text":"排水量增大"},{"key":"D","text":"隐身舰岛"}],"answer":"B","pageStart":3,"pageEnd":3},{"id":"single-33","type":"single","typeLabel":"单项选择题","number":33,"stem":"我国“福建”号航空母舰配备的弹射器数量为（）。","options":[{"key":"A","text":"2部蒸汽弹射器"},{"key":"B","text":"3部电磁弹射器"},{"key":"C","text":"4部蒸汽弹射器"},{"key":"D","text":"4部电磁弹射器"}],"answer":"B","pageStart":3,"pageEnd":3},{"id":"single-34","type":"single","typeLabel":"单项选择题","number":34,"stem":"越南战争中，美军使用（），仅出动12架次F-4战机就彻底炸毁清化大桥。","options":[{"key":"A","text":"普通航空炸弹"},{"key":"B","text":"灵巧炸弹"},{"key":"C","text":"巡航导弹"},{"key":"D","text":"高超音速导弹"}],"answer":"B","pageStart":3,"pageEnd":3},{"id":"single-35","type":"single","typeLabel":"单项选择题","number":35,"stem":"国家的主权、统一、领土完整、安全和发展利益遭受直接威胁必须立即采取应对措施时，（）可以根据应急处置的需要，采取本法规定的必要的国防动员措施，同时向全国人民代表大会常务委员会报告。","options":[{"key":"A","text":"国家主席"},{"key":"B","text":"全国人大常委会"},{"key":"C","text":"国务院、中央军事委员会"},{"key":"D","text":"国家国防动员委员会"}],"answer":"C","pageStart":3,"pageEnd":3},{"id":"single-36","type":"single","typeLabel":"单项选择题","number":36,"stem":"我国实行以（）为主体的志愿兵役与义务兵役相结合的兵役制度。","options":[{"key":"A","text":"志愿兵役"},{"key":"B","text":"义务兵役"},{"key":"C","text":"雇佣兵役"},{"key":"D","text":"民兵役"}],"answer":"A","pageStart":3,"pageEnd":3},{"id":"single-37","type":"single","typeLabel":"单项选择题","number":37,"stem":"全民国防教育日由（）决定设立。","options":[{"key":"A","text":"国务院"},{"key":"B","text":"中央军事委员会"},{"key":"C","text":"全国人民代表大会常务委员会"},{"key":"D","text":"国家主席"}],"answer":"C","pageStart":3,"pageEnd":3},{"id":"single-38","type":"single","typeLabel":"单项选择题","number":38,"stem":"为适应现代化军事变革，我军提出了（）","options":[{"key":"A","text":"提高信息化能力，发展信息化能力"},{"key":"B","text":"建设信息化军队国防，发展信息化军队"},{"key":"C","text":"提高信息化能力，打赢信息化战争"},{"key":"D","text":"建设信息化军队，打赢信息化战争"}],"answer":"D","pageStart":3,"pageEnd":3},{"id":"single-39","type":"single","typeLabel":"单项选择题","number":39,"stem":"我军“双重历史任务”是指（）","options":[{"key":"A","text":"质量建军与科技强军"},{"key":"B","text":"机械化建设与信息化建设"},{"key":"C","text":"革命化与现代化"},{"key":"D","text":"打得赢、不变质"}],"answer":"B","pageStart":3,"pageEnd":4},{"id":"single-40","type":"single","typeLabel":"单项选择题","number":40,"stem":"在国家安全体系中居于核心地位和最高层次，是国家安全的根本，决定和影响着其他各领域安全的是（）。","options":[{"key":"A","text":"军事安全"},{"key":"B","text":"经济安全"},{"key":"C","text":"国土安全"},{"key":"D","text":"政治安全"}],"answer":"D","pageStart":4,"pageEnd":4},{"id":"single-41","type":"single","typeLabel":"单项选择题","number":41,"stem":"《中华人民共和国兵役法》规定，兵役分为（）和预备役。","options":[{"key":"A","text":"现役"},{"key":"B","text":"常备役"},{"key":"C","text":"后备役"},{"key":"D","text":"民兵役"}],"answer":"A","pageStart":4,"pageEnd":4},{"id":"single-42","type":"single","typeLabel":"单项选择题","number":42,"stem":"根据2026年新修订的《中华人民共和国国防动员法》，国家实行国防动员规划制度和国防动员实施预案制度，并（）。","options":[{"key":"A","text":"建立国防动员计划体系"},{"key":"B","text":"开展国防动员潜力统计调查"},{"key":"C","text":"实行国防动员计划管理"},{"key":"D","text":"建立国防动员数据平台"}],"answer":"B","pageStart":4,"pageEnd":4},{"id":"single-43","type":"single","typeLabel":"单项选择题","number":43,"stem":"我国山东舰的起飞方式是（）。","options":[{"key":"A","text":"蒸汽弹射"},{"key":"B","text":"电磁弹射"},{"key":"C","text":"滑跃起飞"},{"key":"D","text":"垂直起降"}],"answer":"C","pageStart":4,"pageEnd":4},{"id":"single-44","type":"single","typeLabel":"单项选择题","number":44,"stem":"电子对抗是信息化战争重要手段，争夺电磁空间主动权，下列哪项技术属于典型国防电子对抗范畴？","options":[{"key":"A","text":"坦克装甲冶金"},{"key":"B","text":"舰炮弹药装填"},{"key":"C","text":"雷达干扰、通信抗干扰"},{"key":"D","text":"火箭推进剂合成"}],"answer":"C","pageStart":4,"pageEnd":4},{"id":"single-45","type":"single","typeLabel":"单项选择题","number":45,"stem":"政治安全是国家安全的根本，最核心的是（）。","options":[{"key":"A","text":"领土安全和主权安全"},{"key":"B","text":"政权安全和制度安全"},{"key":"C","text":"经济安全和军事安全"},{"key":"D","text":"文化安全和意识形态安全"}],"answer":"B","pageStart":4,"pageEnd":4},{"id":"single-46","type":"single","typeLabel":"单项选择题","number":46,"stem":"C4KISR系统中K代表（）。","options":[{"key":"A","text":"杀伤"},{"key":"B","text":"指挥"},{"key":"C","text":"计算机"},{"key":"D","text":"监视"}],"answer":"A","pageStart":4,"pageEnd":4},{"id":"single-47","type":"single","typeLabel":"单项选择题","number":47,"stem":"国防动员按规模可分为（）。","options":[{"key":"A","text":"武装力量动员和经济动员"},{"key":"B","text":"全国总动员和局部动员"},{"key":"C","text":"政治动员和军事动员"},{"key":"D","text":"平时动员和战时动员"}],"answer":"B","pageStart":4,"pageEnd":4},{"id":"single-48","type":"single","typeLabel":"单项选择题","number":48,"stem":"国防动员按领域划分，以下不属于国防动员范畴的是（）。","options":[{"key":"A","text":"武装力量动员"},{"key":"B","text":"国民经济动员"},{"key":"C","text":"人民防空动员"},{"key":"D","text":"外交动员"}],"answer":"D","pageStart":4,"pageEnd":4},{"id":"single-49","type":"single","typeLabel":"单项选择题","number":49,"stem":"主战坦克ZTZ-99A的火控系统属于（）。","options":[{"key":"A","text":"简单光学瞄准"},{"key":"B","text":"上反稳像式火控"},{"key":"C","text":"雷达制导"},{"key":"D","text":"手动计算"}],"answer":"B","pageStart":4,"pageEnd":4},{"id":"single-50","type":"single","typeLabel":"单项选择题","number":50,"stem":"《中华人民共和国国防教育法》规定，国防教育以（）为核心。","options":[{"key":"A","text":"集体主义"},{"key":"B","text":"爱国主义"},{"key":"C","text":"国际主义"},{"key":"D","text":"英雄主义"}],"answer":"B","pageStart":4,"pageEnd":4},{"id":"single-51","type":"single","typeLabel":"单项选择题","number":51,"stem":"量子通信被视作保密通信新路径，服务国防信息安全，其实现防窃听的核心物理原理是？","options":[{"key":"A","text":"量子超光速传输"},{"key":"B","text":"量子提升算力"},{"key":"C","text":"量子不可克隆、窃听可感知"},{"key":"D","text":"量子替代无线电"}],"answer":"C","pageStart":4,"pageEnd":5},{"id":"single-52","type":"single","typeLabel":"单项选择题","number":52,"stem":"精确制导武器，若将导弹精度提高1倍，杀伤力大约提高（）。","options":[{"key":"A","text":"40%"},{"key":"B","text":"100%"},{"key":"C","text":"400%"},{"key":"D","text":"200%"}],"answer":"C","pageStart":5,"pageEnd":5},{"id":"single-53","type":"single","typeLabel":"单项选择题","number":53,"stem":"我国ZTZ-99A主战坦克的乘员人数为（）。","options":[{"key":"A","text":"2名"},{"key":"B","text":"3名"},{"key":"C","text":"4名"},{"key":"D","text":"5名"}],"answer":"B","pageStart":5,"pageEnd":5},{"id":"single-54","type":"single","typeLabel":"单项选择题","number":54,"stem":"全民国防教育日是每年的（）。","options":[{"key":"A","text":"9月第二个星期六"},{"key":"B","text":"9月第三个星期六"},{"key":"C","text":"10月第一个星期六"},{"key":"D","text":"8月第三个星期六"}],"answer":"B","pageStart":5,"pageEnd":5},{"id":"single-55","type":"single","typeLabel":"单项选择题","number":55,"stem":"我们要正确把握国防和军队现代化的时代内涵，坚持以（）为基础、（）为主导、（）为方向，加快机械化信息化智能化融合发展。","options":[{"key":"A","text":"信息化、智能化、机械化"},{"key":"B","text":"信息化、机械化、智能化"},{"key":"C","text":"机械化、信息化、智能化"},{"key":"D","text":"机械化、智能化、信息化"}],"answer":"C","pageStart":5,"pageEnd":5},{"id":"single-56","type":"single","typeLabel":"单项选择题","number":56,"stem":"军事安全是国家安全诸因素中的（），是维护国家安全的重要托底。","options":[{"key":"A","text":"基础因素"},{"key":"B","text":"首要因素"},{"key":"C","text":"一般因素"},{"key":"D","text":"决定因素"}],"answer":"B","pageStart":5,"pageEnd":5},{"id":"single-57","type":"single","typeLabel":"单项选择题","number":57,"stem":"《中华人民共和国兵役法》规定，普通高等学校的学生在就学期间，（）。","options":[{"key":"A","text":"可以选择是否参加军事训练"},{"key":"B","text":"必须接受基本军事训练"},{"key":"C","text":"可以免修军事训练"},{"key":"D","text":"只需参加理论课学习"}],"answer":"B","pageStart":5,"pageEnd":5},{"id":"single-58","type":"single","typeLabel":"单项选择题","number":58,"stem":"《中华人民共和国国防教育法》最初于哪一年通过？","options":[{"key":"A","text":"1999年"},{"key":"B","text":"2000年"},{"key":"C","text":"2001年"},{"key":"D","text":"2002年"}],"answer":"C","pageStart":5,"pageEnd":5},{"id":"single-59","type":"single","typeLabel":"单项选择题","number":59,"stem":"根据《联合国海洋法公约》，应划归中国管辖的海洋国土，除内水、领海、毗连区外，还包括（）。","options":[{"key":"A","text":"公海和国际海底区域"},{"key":"B","text":"群岛水域"},{"key":"C","text":"大陆架和专属经济区"},{"key":"D","text":"海峡和航道"}],"answer":"C","pageStart":5,"pageEnd":5},{"id":"single-60","type":"single","typeLabel":"单项选择题","number":60,"stem":"中国特色军事变革的本质特征和核心内容是（）。","options":[{"key":"A","text":"机械化"},{"key":"B","text":"信息化"},{"key":"C","text":"兵力规模扩张"},{"key":"D","text":"大力发展核武"}],"answer":"B","pageStart":5,"pageEnd":5},{"id":"single-61","type":"single","typeLabel":"单项选择题","number":61,"stem":"全日制在校退役士兵学生全部享受本专科生国家助学金，标准为每生每年（）。","options":[{"key":"A","text":"3000元"},{"key":"B","text":"3300元"},{"key":"C","text":"3700元"},{"key":"D","text":"4000元"}],"answer":"C","pageStart":5,"pageEnd":5},{"id":"single-62","type":"single","typeLabel":"单项选择题","number":62,"stem":"根据《中华人民共和国退役军人保障法》，现役军人入伍前已被普通高等学校录取或者是正在普通高等学校就学的学生，服现役期间保留入学资格或者学籍，退役后（）内允许入学或者复学。","options":[{"key":"A","text":"一年"},{"key":"B","text":"两年"},{"key":"C","text":"三年"},{"key":"D","text":"五年"}],"answer":"B","pageStart":5,"pageEnd":5},{"id":"single-63","type":"single","typeLabel":"单项选择题","number":63,"stem":"国防教育是建设和巩固国防的（）。","options":[{"key":"A","text":"基础"},{"key":"B","text":"核心"},{"key":"C","text":"保障"},{"key":"D","text":"前提"}],"answer":"A","pageStart":5,"pageEnd":6},{"id":"single-64","type":"single","typeLabel":"单项选择题","number":64,"stem":"党的十八届三中全会决定设立（），完善国家安全体制和国家安全战略，确保国家安全。","options":[{"key":"A","text":"中央国家安全委员会"},{"key":"B","text":"中央网络安全和信息化委员会"},{"key":"C","text":"中央军民融合发展委员会"},{"key":"D","text":"中央外事工作委员会"}],"answer":"A","pageStart":6,"pageEnd":6},{"id":"single-65","type":"single","typeLabel":"单项选择题","number":65,"stem":"国家对应征入伍服兵役的高校学生实行学费补偿或助学贷款代偿，研究生每生每年最高不超过（）。","options":[{"key":"A","text":"20000元"},{"key":"B","text":"22000元"},{"key":"C","text":"25000元"},{"key":"D","text":"30000元"}],"answer":"C","pageStart":6,"pageEnd":6},{"id":"single-66","type":"single","typeLabel":"单项选择题","number":66,"stem":"信息化装备的特征不包括（）。","options":[{"key":"A","text":"网络化"},{"key":"B","text":"集成化"},{"key":"C","text":"大型化"},{"key":"D","text":"精确化"}],"answer":"C","pageStart":6,"pageEnd":6},{"id":"single-67","type":"single","typeLabel":"单项选择题","number":67,"stem":"五环打击理论中，第一环打击目标是（）。","options":[{"key":"A","text":"指挥、控制和通信系统"},{"key":"B","text":"生产设施"},{"key":"C","text":"基础设施"},{"key":"D","text":"野战部队"}],"answer":"A","pageStart":6,"pageEnd":6},{"id":"single-68","type":"single","typeLabel":"单项选择题","number":68,"stem":"根据《中华人民共和国兵役法》，普通高等学校本专科毕业生和研究生的征集年龄可分别放宽至（）。","options":[{"key":"A","text":"22周岁和24周岁"},{"key":"B","text":"23周岁和25周岁"},{"key":"C","text":"24周岁和26周岁"},{"key":"D","text":"24周岁和28周岁"}],"answer":"C","pageStart":6,"pageEnd":6},{"id":"single-69","type":"single","typeLabel":"单项选择题","number":69,"stem":"下列属于水面战斗舰艇的是（）。","options":[{"key":"A","text":"补给舰"},{"key":"B","text":"运输舰"},{"key":"C","text":"驱逐舰"},{"key":"D","text":"医院船"}],"answer":"C","pageStart":6,"pageEnd":6},{"id":"single-70","type":"single","typeLabel":"单项选择题","number":70,"stem":"学校国防教育是（）的基础。","options":[{"key":"A","text":"全民国防教育"},{"key":"B","text":"军事教育"},{"key":"C","text":"爱国主义教育"},{"key":"D","text":"素质教育"}],"answer":"A","pageStart":6,"pageEnd":6},{"id":"single-71","type":"single","typeLabel":"单项选择题","number":71,"stem":"2014年4月15日，习近平总书记在中央国家安全委员会第一次全体会议上强调，要坚持（），走出一条中国特色国家安全道路。","options":[{"key":"A","text":"总体国家安全观"},{"key":"B","text":"全球治理观"},{"key":"C","text":"正确义利观"},{"key":"D","text":"新发展理念"}],"answer":"A","pageStart":6,"pageEnd":6},{"id":"single-72","type":"single","typeLabel":"单项选择题","number":72,"stem":"阅兵当中装备展示的惯例，一般是（）。","options":[{"key":"A","text":"核武器在前，战略核武器压轴"},{"key":"B","text":"常规武器在前，战略核武器压轴"},{"key":"C","text":"只展示战略武器"},{"key":"D","text":"只展示常规武器"}],"answer":"B","pageStart":6,"pageEnd":6},{"id":"single-73","type":"single","typeLabel":"单项选择题","number":73,"stem":"高校学生应征入伍服义务兵役，享有“四个优先”政策，包括优先报名应征、优先体检政审、优先审批定兵和（）。","options":[{"key":"A","text":"优先选拔使用"},{"key":"B","text":"优先安排使用"},{"key":"C","text":"优先升学深造"},{"key":"D","text":"优先就业安置"}],"answer":"B","pageStart":6,"pageEnd":6},{"id":"single-74","type":"single","typeLabel":"单项选择题","number":74,"stem":"我国055型驱逐舰首舰的名称是（）。","options":[{"key":"A","text":"昆明号"},{"key":"B","text":"南昌号"},{"key":"C","text":"拉萨号"},{"key":"D","text":"大连号"}],"answer":"B","pageStart":6,"pageEnd":6},{"id":"single-75","type":"single","typeLabel":"单项选择题","number":75,"stem":"美国GPS全球卫星定位系统基本星座设计由（）颗卫星组成。","options":[{"key":"A","text":"2"},{"key":"B","text":"6"},{"key":"C","text":"24"},{"key":"D","text":"32"}],"answer":"C","pageStart":6,"pageEnd":7},{"id":"single-76","type":"single","typeLabel":"单项选择题","number":76,"stem":"普及和加强国防教育是（）的共同责任。","options":[{"key":"A","text":"全社会"},{"key":"B","text":"军队"},{"key":"C","text":"学校"},{"key":"D","text":"政府"}],"answer":"A","pageStart":7,"pageEnd":7},{"id":"single-77","type":"single","typeLabel":"单项选择题","number":77,"stem":"国防现代化是新时代国防建设的主要任务，当前国防现代化建设的核心是（），并坚持以机械化为基础、信息化为主导、智能化融合发展。","options":[{"key":"A","text":"做好军事斗争准备"},{"key":"B","text":"全面推进信息化建设"},{"key":"C","text":"搞好国防经济建设"},{"key":"D","text":"深度抓好军民融合"}],"answer":"B","pageStart":7,"pageEnd":7},{"id":"single-78","type":"single","typeLabel":"单项选择题","number":78,"stem":"维护国家文化安全，就是保障和捍卫国家（）的独立性和自主性。","options":[{"key":"A","text":"经济主权"},{"key":"B","text":"文化主权"},{"key":"C","text":"网络主权"},{"key":"D","text":"资源主权"}],"answer":"B","pageStart":7,"pageEnd":7},{"id":"single-79","type":"single","typeLabel":"单项选择题","number":79,"stem":"《国防动员法》规定，国家建立适应国防动员需要的数据服务保障制度，依法收集、使用与国防动员密切相关的数据，并保障（）。","options":[{"key":"A","text":"数据公开"},{"key":"B","text":"数据共享"},{"key":"C","text":"数据安全"},{"key":"D","text":"数据完整"}],"answer":"C","pageStart":7,"pageEnd":7},{"id":"single-80","type":"single","typeLabel":"单项选择题","number":80,"stem":"新修订的《国防动员法》自（）起施行。","options":[{"key":"A","text":"2026年8月28日"},{"key":"B","text":"2026年9月1日"},{"key":"C","text":"2026年10月1日"},{"key":"D","text":"2027年1月1日"}],"answer":"C","pageStart":7,"pageEnd":7},{"id":"single-81","type":"single","typeLabel":"单项选择题","number":81,"stem":"2019年国庆阅兵，（）是全球首款公开亮相的实战化部署的高超音速滑翔飞行器。","options":[{"key":"A","text":"鹰击-21"},{"key":"B","text":"东风-17"},{"key":"C","text":"东风-41"},{"key":"D","text":"锆石"}],"answer":"B","pageStart":7,"pageEnd":7},{"id":"single-82","type":"single","typeLabel":"单项选择题","number":82,"stem":"国家对应征入伍服兵役的高校学生，在入伍时对其在校期间缴纳的学费实行一次性补偿或用于学费的国家助学贷款实行代偿，本专科生每生每年最高不超过（）。","options":[{"key":"A","text":"10000元"},{"key":"B","text":"15000元"},{"key":"C","text":"20000元"},{"key":"D","text":"25000元"}],"answer":"C","pageStart":7,"pageEnd":7},{"id":"single-83","type":"single","typeLabel":"单项选择题","number":83,"stem":"中华人民共和国公民（）有接受国防教育的权利和义务。","options":[{"key":"A","text":"部分"},{"key":"B","text":"成年后"},{"key":"C","text":"都"},{"key":"D","text":"在校期间"}],"answer":"C","pageStart":7,"pageEnd":7},{"id":"single-84","type":"single","typeLabel":"单项选择题","number":84,"stem":"我国国防和军队现代化建设目标，到（）基本实现国防和军队现代化。","options":[{"key":"A","text":"2020年"},{"key":"B","text":"2027年"},{"key":"C","text":"2035年"},{"key":"D","text":"本世纪中叶"}],"answer":"C","pageStart":7,"pageEnd":7},{"id":"single-85","type":"single","typeLabel":"单项选择题","number":85,"stem":"信息化战争，是指依托网络化信息系统，使用信息化武器装备及相应作战方法，在陆、海、空、天和网络、电磁等空间及认知领域进行的以（）为主要形式的战争，是信息时代战争的基本形态。","options":[{"key":"A","text":"体系对抗"},{"key":"B","text":"体力对抗"},{"key":"C","text":"火力对抗"},{"key":"D","text":"能量对抗"}],"answer":"A","pageStart":7,"pageEnd":7},{"id":"single-86","type":"single","typeLabel":"单项选择题","number":86,"stem":"新兴领域的国家安全主要包括太空安全、深海安全、极地安全和（）。","options":[{"key":"A","text":"核安全"},{"key":"B","text":"网络安全"},{"key":"C","text":"生物安全"},{"key":"D","text":"科技安全"}],"answer":"C","pageStart":7,"pageEnd":7},{"id":"single-87","type":"single","typeLabel":"单项选择题","number":87,"stem":"我国国防活动坚持（）的国防政策。","options":[{"key":"A","text":"积极防御"},{"key":"B","text":"消极防御"},{"key":"C","text":"主动进攻"},{"key":"D","text":"先发制人"}],"answer":"A","pageStart":7,"pageEnd":8},{"id":"single-88","type":"single","typeLabel":"单项选择题","number":88,"stem":"随着空间技术的不断发展，（）已成为国际战略竞争的制高点。","options":[{"key":"A","text":"深海"},{"key":"B","text":"极地"},{"key":"C","text":"网络空间"},{"key":"D","text":"太空"}],"answer":"D","pageStart":8,"pageEnd":8},{"id":"single-89","type":"single","typeLabel":"单项选择题","number":89,"stem":"（）是建军之本、强军之魂。","options":[{"key":"A","text":"能打胜仗"},{"key":"B","text":"作风优良"},{"key":"C","text":"党对人民军队的绝对领导"},{"key":"D","text":"科技强军"}],"answer":"C","pageStart":8,"pageEnd":8},{"id":"single-90","type":"single","typeLabel":"单项选择题","number":90,"stem":"退役大学生士兵达到全国硕士研究生招生考试报考条件后，3年内参加全国硕士研究生招生考试，初试总分加（），同等条件下优先录取。","options":[{"key":"A","text":"5分"},{"key":"B","text":"8分"},{"key":"C","text":"10分"},{"key":"D","text":"15分"}],"answer":"C","pageStart":8,"pageEnd":8},{"id":"single-91","type":"single","typeLabel":"单项选择题","number":91,"stem":"大学生士兵退役后复学，经学校同意，可（）。","options":[{"key":"A","text":"免修所有课程"},{"key":"B","text":"转入本校其他专业学习"},{"key":"C","text":"直接毕业"},{"key":"D","text":"免试攻读研究生"}],"answer":"B","pageStart":8,"pageEnd":8},{"id":"single-92","type":"single","typeLabel":"单项选择题","number":92,"stem":"退役复学后，大学生士兵可免修（）等课程，可直接获得学分。","options":[{"key":"A","text":"专业课程"},{"key":"B","text":"公共体育、军事技能、军事理论"},{"key":"C","text":"所有公共课"},{"key":"D","text":"选修课程"}],"answer":"B","pageStart":8,"pageEnd":8},{"id":"single-93","type":"single","typeLabel":"单项选择题","number":93,"stem":"我军运-20运输机的战略用途是（）。","options":[{"key":"A","text":"战术空投"},{"key":"B","text":"战略远程快速机动"},{"key":"C","text":"电子战"},{"key":"D","text":"空中加油"}],"answer":"B","pageStart":8,"pageEnd":8},{"id":"single-94","type":"single","typeLabel":"单项选择题","number":94,"stem":"国防法规体系中，由全国人民代表大会及其常务委员会制定的是（）。","options":[{"key":"A","text":"国防法律"},{"key":"B","text":"国防行政法规"},{"key":"C","text":"军事法规"},{"key":"D","text":"军事规章"}],"answer":"A","pageStart":8,"pageEnd":8},{"id":"single-95","type":"single","typeLabel":"单项选择题","number":95,"stem":"根据《国防动员法》，公民和组织在和平时期应当（）完成国防动员准备工作。","options":[{"key":"A","text":"自愿"},{"key":"B","text":"依法"},{"key":"C","text":"选择性"},{"key":"D","text":"视情况"}],"answer":"B","pageStart":8,"pageEnd":8},{"id":"single-96","type":"single","typeLabel":"单项选择题","number":96,"stem":"中国的人民防空坚持长期准备、重点建设、平战结合的方针，立足于做好（）条件下防突袭斗争准备。","options":[{"key":"A","text":"信息化"},{"key":"B","text":"机械化"},{"key":"C","text":"制空权"},{"key":"D","text":"电子对抗"}],"answer":"A","pageStart":8,"pageEnd":8},{"id":"single-97","type":"single","typeLabel":"单项选择题","number":97,"stem":"根据《全国硕士研究生招生工作管理规定》及相关政策，退役人员在部队服役期间符合以下哪项条件，可申请免初试攻读硕士研究生？","options":[{"key":"A","text":"荣立三等功一次"},{"key":"B","text":"荣立二等功一次"},{"key":"C","text":"获得嘉奖两次以上"},{"key":"D","text":"获得“四有”优秀士兵一次"}],"answer":"B","pageStart":8,"pageEnd":8},{"id":"single-98","type":"single","typeLabel":"单项选择题","number":98,"stem":"高校学生（含高校新生）服役期间按国家有关规定保留学籍或入学资格，退役后（）内允许复学或入学。","options":[{"key":"A","text":"1年"},{"key":"B","text":"2年"},{"key":"C","text":"3年"},{"key":"D","text":"5年"}],"answer":"B","pageStart":8,"pageEnd":8},{"id":"single-99","type":"single","typeLabel":"单项选择题","number":99,"stem":"我国既是一个陆地型大国，也是一个海洋型大国，海域总面积约为（）。","options":[{"key":"A","text":"300万平方千米"},{"key":"B","text":"960万平方千米"},{"key":"C","text":"473万平方千米"},{"key":"D","text":"600万平方千米"}],"answer":"C","pageStart":8,"pageEnd":8},{"id":"single-100","type":"single","typeLabel":"单项选择题","number":100,"stem":"根据《中华人民共和国兵役法》，普通高等学校在学生兵役工作方面负有以下哪项法定职责？","options":[{"key":"A","text":"仅负责政策宣传，无需设立专门机构"},{"key":"B","text":"应当有负责兵役工作的机构"},{"key":"C","text":"征兵工作由属地兵役机关全权负责，学校无需参与"},{"key":"D","text":"仅需配合属地兵役机关完成体检工作"}],"answer":"B","pageStart":8,"pageEnd":9},{"id":"multiple-1","type":"multiple","typeLabel":"多项选择题","number":1,"stem":"我国既拥有广阔的陆地，又濒临辽阔的海域，主要包括（）。","options":[{"key":"A","text":"渤海"},{"key":"B","text":"黄海"},{"key":"C","text":"东海"},{"key":"D","text":"南海"}],"answer":"ABCD","pageStart":9,"pageEnd":9},{"id":"multiple-2","type":"multiple","typeLabel":"多项选择题","number":2,"stem":"新军事革命是社会由工业化向信息化演变过程中，军事领域多方面根本性变革，包含（）。","options":[{"key":"A","text":"军事技术、武器装备"},{"key":"B","text":"体制编制、战争形态"},{"key":"C","text":"军事理论、作战方式"},{"key":"D","text":"军事训练"}],"answer":"ABCD","pageStart":9,"pageEnd":9},{"id":"multiple-3","type":"multiple","typeLabel":"多项选择题","number":3,"stem":"以下属于国防动员领域的有（）。","options":[{"key":"A","text":"武装力量动员"},{"key":"B","text":"政治动员"},{"key":"C","text":"国民经济动员"},{"key":"D","text":"人民防空动员"}],"answer":"ABCD","pageStart":9,"pageEnd":9},{"id":"multiple-4","type":"multiple","typeLabel":"多项选择题","number":4,"stem":"信息化作战平台与传统作战平台相比，主要优势包括（）。","options":[{"key":"A","text":"网络化信息共享"},{"key":"B","text":"精确制导能力"},{"key":"C","text":"隐身突防能力"},{"key":"D","text":"更大的弹药携带量"}],"answer":"ABC","pageStart":9,"pageEnd":9},{"id":"multiple-5","type":"multiple","typeLabel":"多项选择题","number":5,"stem":"《中华人民共和国国防法》的立法目的包括（）。","options":[{"key":"A","text":"建设和巩固国防"},{"key":"B","text":"保障改革开放和社会主义现代化建设的顺利进行"},{"key":"C","text":"实现中华民族伟大复兴"},{"key":"D","text":"提高国际地位"}],"answer":"ABC","pageStart":9,"pageEnd":9},{"id":"multiple-6","type":"multiple","typeLabel":"多项选择题","number":6,"stem":"习近平总书记强调：要坚持用打仗的标准推进军事斗争准备，不断强化官兵（）思想，坚持从实战需要出发从难从严训练部队，坚持以军事斗争准备为龙头带动现代化建设，全面提高部队以打赢信息化条件下局部战争能力为核心的完成多样化军事任务能力。","options":[{"key":"A","text":"当兵打仗"},{"key":"B","text":"带兵打仗"},{"key":"C","text":"练兵打仗"},{"key":"D","text":"带兵打赢"}],"answer":"ABC","pageStart":9,"pageEnd":9,"numberNote":"题号在扫描件上清晰可见，由原卷顺序确认。"},{"id":"multiple-7","type":"multiple","typeLabel":"多项选择题","number":7,"stem":"根据《联合国海洋法公约》，应划归中国管辖的海洋国土包括（）。","options":[{"key":"A","text":"内水"},{"key":"B","text":"领海"},{"key":"C","text":"毗连区"},{"key":"D","text":"大陆架和专属经济区"}],"answer":"ABCD","pageStart":9,"pageEnd":9},{"id":"multiple-8","type":"multiple","typeLabel":"多项选择题","number":8,"stem":"三次技术革命对军事革命影响巨大，第三次技术革命主要标志包含（）。","options":[{"key":"A","text":"原子能"},{"key":"B","text":"电子计算机"},{"key":"C","text":"空间技术"},{"key":"D","text":"生物工程"}],"answer":"ABCD","pageStart":9,"pageEnd":9},{"id":"multiple-9","type":"multiple","typeLabel":"多项选择题","number":9,"stem":"现代战争中，制信息权的争夺手段包括（）。","options":[{"key":"A","text":"电子干扰"},{"key":"B","text":"网络战"},{"key":"C","text":"情报侦察"},{"key":"D","text":"心理战"}],"answer":"ABCD","pageStart":9,"pageEnd":9},{"id":"multiple-10","type":"multiple","typeLabel":"多项选择题","number":10,"stem":"根据2026年新修订的《中华人民共和国国防动员法》，国防动员遵循的原则包括（）。","options":[{"key":"A","text":"统一领导、全民参与"},{"key":"B","text":"长期准备、重点建设"},{"key":"C","text":"统筹兼顾、高效持续"},{"key":"D","text":"分工协作、分级负责"}],"answer":"ABCD","pageStart":9,"pageEnd":9},{"id":"multiple-11","type":"multiple","typeLabel":"多项选择题","number":11,"stem":"下列属于第四代战斗机典型代表的有（）。","options":[{"key":"A","text":"F-22"},{"key":"B","text":"F-35"},{"key":"C","text":"歼-20"},{"key":"D","text":"苏-57"}],"answer":"ABCD","pageStart":9,"pageEnd":10},{"id":"multiple-12","type":"multiple","typeLabel":"多项选择题","number":12,"stem":"根据《国防法》，国防活动适用的领域包括与军事有关的（）。","options":[{"key":"A","text":"政治"},{"key":"B","text":"经济"},{"key":"C","text":"外交"},{"key":"D","text":"科技和教育"}],"answer":"ABCD","pageStart":10,"pageEnd":10},{"id":"multiple-13","type":"multiple","typeLabel":"多项选择题","number":13,"stem":"下列属于非传统安全威胁的有（）。","options":[{"key":"A","text":"恐怖主义"},{"key":"B","text":"重大自然灾害"},{"key":"C","text":"传染病疫情"},{"key":"D","text":"外国军事入侵"}],"answer":"ABC","pageStart":10,"pageEnd":10},{"id":"multiple-14","type":"multiple","typeLabel":"多项选择题","number":14,"stem":"新军事革命发展演变分为哪几个阶段（）。","options":[{"key":"A","text":"起步阶段"},{"key":"B","text":"展开阶段"},{"key":"C","text":"完成阶段"},{"key":"D","text":"成熟终结阶段"}],"answer":"ABC","pageStart":10,"pageEnd":10},{"id":"multiple-15","type":"multiple","typeLabel":"多项选择题","number":15,"stem":"我军战斗机命名中，下列对应正确的有（）。","options":[{"key":"A","text":"歼-11——重型多用途战斗机"},{"key":"B","text":"歼-10——轻型多用途战斗机"},{"key":"C","text":"歼-16——战斗轰炸机"},{"key":"D","text":"歼-20——隐身战斗机"}],"answer":"ABCD","pageStart":10,"pageEnd":10},{"id":"multiple-16","type":"multiple","typeLabel":"多项选择题","number":16,"stem":"根据《国防法》，国家对国防活动实行统一领导，坚持（）。","options":[{"key":"A","text":"全民国防"},{"key":"B","text":"积极防御"},{"key":"C","text":"独立自主、自力更生"},{"key":"D","text":"对外开放"}],"answer":"ABC","pageStart":10,"pageEnd":10},{"id":"multiple-17","type":"multiple","typeLabel":"多项选择题","number":17,"stem":"相较于传统舆论宣传与认知对抗模式，现代战争信息化认知博弈具备哪些新型特征？","options":[{"key":"A","text":"依托短视频、社交平台算法精准推送信息"},{"key":"B","text":"平战结合、全天候不间断开展渗透博弈"},{"key":"C","text":"受众覆盖军民群体，全网无传播死角"},{"key":"D","text":"信息传播速度快、辐射覆盖面大"}],"answer":"ABCD","pageStart":10,"pageEnd":10},{"id":"multiple-18","type":"multiple","typeLabel":"多项选择题","number":18,"stem":"新形势下，维护国家政治安全可以通过以下途径实现（）。","options":[{"key":"A","text":"加强党的建设"},{"key":"B","text":"抵制意识形态渗透"},{"key":"C","text":"坚决抵御“颜色革命”"},{"key":"D","text":"放弃意识形态领域斗争"}],"answer":"ABC","pageStart":10,"pageEnd":10},{"id":"multiple-19","type":"multiple","typeLabel":"多项选择题","number":19,"stem":"属于新军事革命起步阶段典型战例的有（）。","options":[{"key":"A","text":"贝卡谷地空战"},{"key":"B","text":"美军空袭利比亚"},{"key":"C","text":"伊拉克战争"},{"key":"D","text":"海湾战争"}],"answer":"AB","pageStart":10,"pageEnd":10},{"id":"multiple-20","type":"multiple","typeLabel":"多项选择题","number":20,"stem":"以下关于脉冲多普勒雷达的描述正确的有（）。","options":[{"key":"A","text":"可利用多普勒效应滤除地面杂波"},{"key":"B","text":"只能探测高空目标"},{"key":"C","text":"具备下视下射能力"},{"key":"D","text":"可同时跟踪多个目标"}],"answer":"ACD","pageStart":10,"pageEnd":10},{"id":"multiple-21","type":"multiple","typeLabel":"多项选择题","number":21,"stem":"中国人民解放军现役部队包括（）。","options":[{"key":"A","text":"陆军"},{"key":"B","text":"海军"},{"key":"C","text":"空军"},{"key":"D","text":"火箭军"}],"answer":"ABCD","pageStart":10,"pageEnd":10},{"id":"multiple-22","type":"multiple","typeLabel":"多项选择题","number":22,"stem":"当前，我国经济安全面临的威胁与挑战包括（）。","options":[{"key":"A","text":"国际经济金融动荡"},{"key":"B","text":"国际经济秩序面临变革"},{"key":"C","text":"金融安全面临风险"},{"key":"D","text":"粮食安全风险上升"}],"answer":"ABCD","pageStart":10,"pageEnd":10},{"id":"multiple-23","type":"multiple","typeLabel":"多项选择题","number":23,"stem":"高校学生应征入伍服义务兵役享有的“四个优先”政策包括（）。","options":[{"key":"A","text":"优先报名应征"},{"key":"B","text":"优先体检政审"},{"key":"C","text":"优先审批定兵"},{"key":"D","text":"优先安排使用"}],"answer":"ABCD","pageStart":10,"pageEnd":10},{"id":"multiple-24","type":"multiple","typeLabel":"多项选择题","number":24,"stem":"下列属于国防法规的是（）。","options":[{"key":"A","text":"《中华人民共和国国防法》"},{"key":"B","text":"《中华人民共和国兵役法》"},{"key":"C","text":"《中华人民共和国国防教育法》"},{"key":"D","text":"《中华人民共和国国防动员法》"}],"answer":"ABCD","pageStart":10,"pageEnd":11},{"id":"multiple-25","type":"multiple","typeLabel":"多项选择题","number":25,"stem":"北斗三号作为自主可控全球导航系统，兼顾国防安全和国计民生，它可以提供哪些核心服务？","options":[{"key":"A","text":"全球定位导航服务"},{"key":"B","text":"高精度授时服务"},{"key":"C","text":"短报文通信服务"},{"key":"D","text":"直接替代雷达完成空中侦察"}],"answer":"ABC","pageStart":11,"pageEnd":11},{"id":"multiple-26","type":"multiple","typeLabel":"多项选择题","number":26,"stem":"当前，我国文化安全面临的威胁与挑战包括（）。","options":[{"key":"A","text":"西方文化和意识形态侵蚀"},{"key":"B","text":"消极娱乐、享乐和消费文化盛行"},{"key":"C","text":"文化传统与文化符号被恶意解构"},{"key":"D","text":"中华优秀传统文化得到全面保护与弘扬"}],"answer":"ABC","pageStart":11,"pageEnd":11},{"id":"multiple-27","type":"multiple","typeLabel":"多项选择题","number":27,"stem":"军事技术革新主要包含（）。","options":[{"key":"A","text":"军事微电子技术"},{"key":"B","text":"军事计算机技术"},{"key":"C","text":"军事光电子技术"},{"key":"D","text":"军事航天技术"}],"answer":"ABCD","pageStart":11,"pageEnd":11},{"id":"multiple-28","type":"multiple","typeLabel":"多项选择题","number":28,"stem":"电子战飞机的主要任务包括（）。","options":[{"key":"A","text":"电子干扰"},{"key":"B","text":"反辐射攻击"},{"key":"C","text":"电子侦察"},{"key":"D","text":"空中格斗"}],"answer":"ABCD","pageStart":11,"pageEnd":11},{"id":"multiple-29","type":"multiple","typeLabel":"多项选择题","number":29,"stem":"轰-6K/N轰炸机可使用的弹药类型包括（）。","options":[{"key":"A","text":"激光制导炸弹"},{"key":"B","text":"卫星制导炸弹"},{"key":"C","text":"巡航导弹"},{"key":"D","text":"普通航弹"}],"answer":"ABC","pageStart":11,"pageEnd":11},{"id":"multiple-30","type":"multiple","typeLabel":"多项选择题","number":30,"stem":"《中华人民共和国兵役法》规定，中华人民共和国公民服兵役的义务（）。","options":[{"key":"A","text":"不分民族"},{"key":"B","text":"不分种族"},{"key":"C","text":"不分职业"},{"key":"D","text":"不分家庭出身"}],"answer":"ABCD","pageStart":11,"pageEnd":11},{"id":"multiple-31","type":"multiple","typeLabel":"多项选择题","number":31,"stem":"电磁频谱监测主要能够完成以下哪项工作？","options":[{"key":"A","text":"发现不明异常无线电信号"},{"key":"B","text":"定位不明信号发射源位置"},{"key":"C","text":"直接物理销毁敌方雷达装备"},{"key":"D","text":"排查信号干扰源"}],"answer":"ABD","pageStart":11,"pageEnd":11},{"id":"multiple-32","type":"multiple","typeLabel":"多项选择题","number":32,"stem":"武器装备智能化发展包含以下哪些方面（）。","options":[{"key":"A","text":"信息化主战平台"},{"key":"B","text":"精确制导武器"},{"key":"C","text":"军用无人系统"},{"key":"D","text":"综合电子信息系统"}],"answer":"ABCD","pageStart":11,"pageEnd":11},{"id":"multiple-33","type":"multiple","typeLabel":"多项选择题","number":33,"stem":"以下关于大学生应征入伍国家资助政策的说法，正确的有（）。","options":[{"key":"A","text":"国家对应征入伍服兵役的高校学生实行学费一次性补偿"},{"key":"B","text":"国家对应征入伍服兵役的高校学生实行国家助学贷款代偿"},{"key":"C","text":"退役后自愿复学或入学的，国家实行学费减免"},{"key":"D","text":"本专科生每生每年最高不超过20000元"}],"answer":"ABCD","pageStart":11,"pageEnd":11},{"id":"multiple-34","type":"multiple","typeLabel":"多项选择题","number":34,"stem":"主战坦克的“三大性能”通常指（）。","options":[{"key":"A","text":"火力"},{"key":"B","text":"防护"},{"key":"C","text":"机动"},{"key":"D","text":"信息力"}],"answer":"ABC","pageStart":11,"pageEnd":11},{"id":"multiple-35","type":"multiple","typeLabel":"多项选择题","number":35,"stem":"我军99A主战坦克配备的信息化设备包括（）。","options":[{"key":"A","text":"热成像观测仪"},{"key":"B","text":"激光测距仪"},{"key":"C","text":"北斗卫星导航系统"},{"key":"D","text":"激光对抗压制系统"}],"answer":"ABCD","pageStart":11,"pageEnd":11},{"id":"multiple-36","type":"multiple","typeLabel":"多项选择题","number":36,"stem":"国防教育贯彻的方针包括（）。","options":[{"key":"A","text":"全民参与"},{"key":"B","text":"长期坚持"},{"key":"C","text":"讲求实效"},{"key":"D","text":"重点突破"}],"answer":"ABC","pageStart":11,"pageEnd":12},{"id":"multiple-37","type":"multiple","typeLabel":"多项选择题","number":37,"stem":"按照信息处理流程，C4ISR系统的基本功能环节包括（）。","options":[{"key":"A","text":"信息搜集"},{"key":"B","text":"信息传递"},{"key":"C","text":"信息处理和信息显示"},{"key":"D","text":"决策监控和执行"}],"answer":"ABCD","pageStart":12,"pageEnd":12},{"id":"multiple-38","type":"multiple","typeLabel":"多项选择题","number":38,"stem":"为保护生态环境、维护生态安全，我国应采取的措施包括（）。","options":[{"key":"A","text":"加强宣传教育，提高全民环境保护意识"},{"key":"B","text":"倡导新的生产和生活方式"},{"key":"C","text":"完善生态环境保护制度体系，划定生态保护红线"},{"key":"D","text":"强化生态风险的预警和防控，加强国际合作"}],"answer":"ABCD","pageStart":12,"pageEnd":12},{"id":"multiple-39","type":"multiple","typeLabel":"多项选择题","number":39,"stem":"精确制导武器的发展方向有（）。","options":[{"key":"A","text":"新制导手段不断应用"},{"key":"B","text":"由单一制导向复合制导发展"},{"key":"C","text":"模块化、系列化发展"},{"key":"D","text":"完全抛弃卫星制导"}],"answer":"ABC","pageStart":12,"pageEnd":12},{"id":"multiple-40","type":"multiple","typeLabel":"多项选择题","number":40,"stem":"国防教育实行的原则包括（）。","options":[{"key":"A","text":"经常教育与集中教育相结合"},{"key":"B","text":"普及教育与重点教育相结合"},{"key":"C","text":"理论教育与行为教育相结合"},{"key":"D","text":"学校教育与社会教育相结合"}],"answer":"ABC","pageStart":12,"pageEnd":12},{"id":"multiple-41","type":"multiple","typeLabel":"多项选择题","number":41,"stem":"信息时代由于信息技术的发展而发生了质的变化，主要表现在（）","options":[{"key":"A","text":"作战平台的信息化"},{"key":"B","text":"精确制导弹药将普遍应用"},{"key":"C","text":"电子计算机成为重要软杀伤武器"},{"key":"D","text":"军队的规模加速小型化"}],"answer":"ABC","pageStart":12,"pageEnd":12},{"id":"multiple-42","type":"multiple","typeLabel":"多项选择题","number":42,"stem":"维护核安全，必须践行的“四个强化”包括（）。","options":[{"key":"A","text":"强化政治投入"},{"key":"B","text":"强化国家责任"},{"key":"C","text":"强化国际合作"},{"key":"D","text":"强化核安全文化"}],"answer":"ABCD","pageStart":12,"pageEnd":12},{"id":"multiple-43","type":"multiple","typeLabel":"多项选择题","number":43,"stem":"新军事革命下军队体制编制变革主要体现在（）。","options":[{"key":"A","text":"军队规模适度化"},{"key":"B","text":"军队结构合理化"},{"key":"C","text":"指挥体制扁平化"},{"key":"D","text":"作战编制模块化、保障体制精确化"}],"answer":"ABCD","pageStart":12,"pageEnd":12},{"id":"multiple-44","type":"multiple","typeLabel":"多项选择题","number":44,"stem":"航空母舰编队中常见的护航舰艇有（）。","options":[{"key":"A","text":"巡洋舰"},{"key":"B","text":"驱逐舰"},{"key":"C","text":"护卫舰"},{"key":"D","text":"补给舰"}],"answer":"ABCD","pageStart":12,"pageEnd":12},{"id":"multiple-45","type":"multiple","typeLabel":"多项选择题","number":45,"stem":"信息空间包括（）","options":[{"key":"A","text":"心理空间"},{"key":"B","text":"作战空间"},{"key":"C","text":"网络空间"},{"key":"D","text":"电磁空间"}],"answer":"ACD","pageStart":12,"pageEnd":12},{"id":"multiple-46","type":"multiple","typeLabel":"多项选择题","number":46,"stem":"作为与国家安全密切相关的新兴领域，应具有的特征包括（）。","options":[{"key":"A","text":"高技术性"},{"key":"B","text":"战略影响性"},{"key":"C","text":"相对独立性"},{"key":"D","text":"相互交融性"}],"answer":"ABC","pageStart":12,"pageEnd":12},{"id":"multiple-47","type":"multiple","typeLabel":"多项选择题","number":47,"stem":"下列属于航母易损部位的有（）。","options":[{"key":"A","text":"飞行甲板"},{"key":"B","text":"舰桥"},{"key":"C","text":"机库"},{"key":"D","text":"升降机"}],"answer":"ABCD","pageStart":12,"pageEnd":12},{"id":"multiple-48","type":"multiple","typeLabel":"多项选择题","number":48,"stem":"学校国防教育的形式包括（）。","options":[{"key":"A","text":"课堂教学"},{"key":"B","text":"军事训练"},{"key":"C","text":"课外活动"},{"key":"D","text":"少年军校活动"}],"answer":"ABCD","pageStart":12,"pageEnd":13},{"id":"multiple-49","type":"multiple","typeLabel":"多项选择题","number":49,"stem":"精确制导武器包括（）","options":[{"key":"A","text":"导弹"},{"key":"B","text":"原子弹"},{"key":"C","text":"精确制导弹药"},{"key":"D","text":"狙击步枪"}],"answer":"AC","pageStart":13,"pageEnd":13},{"id":"multiple-50","type":"multiple","typeLabel":"多项选择题","number":50,"stem":"下列属于我国新兴领域国家安全的有（）。","options":[{"key":"A","text":"太空安全"},{"key":"B","text":"深海安全"},{"key":"C","text":"极地安全"},{"key":"D","text":"核安全"}],"answer":"ABC","pageStart":13,"pageEnd":13},{"id":"multiple-51","type":"multiple","typeLabel":"多项选择题","number":51,"stem":"新军事革命催生的军事理论创新主要有（）。","options":[{"key":"A","text":"联合作战理论"},{"key":"B","text":"体系战争理论"},{"key":"C","text":"信息战争理论"},{"key":"D","text":"未来战争理论"}],"answer":"ABCD","pageStart":13,"pageEnd":13},{"id":"multiple-52","type":"multiple","typeLabel":"多项选择题","number":52,"stem":"阅兵承载的核心功能有（）。","options":[{"key":"A","text":"国家实力展示窗口"},{"key":"B","text":"技术验证关键节点"},{"key":"C","text":"军事外交重要舞台"},{"key":"D","text":"单纯节日娱乐表演"}],"answer":"ABC","pageStart":13,"pageEnd":13},{"id":"multiple-53","type":"multiple","typeLabel":"多项选择题","number":53,"stem":"关于我国航母发展，说法正确的有（）。","options":[{"key":"A","text":"辽宁舰由瓦良格号改装"},{"key":"B","text":"山东舰为国产首艘航母"},{"key":"C","text":"福建舰采用电磁弹射"},{"key":"D","text":"三艘航母均为常规动力"}],"answer":"ABCD","pageStart":13,"pageEnd":13},{"id":"multiple-54","type":"multiple","typeLabel":"多项选择题","number":54,"stem":"国防法规的作用包括（）。","options":[{"key":"A","text":"规范国防建设活动"},{"key":"B","text":"保障公民国防权利"},{"key":"C","text":"明确公民国防义务"},{"key":"D","text":"促进国防现代化"}],"answer":"ABCD","pageStart":13,"pageEnd":13},{"id":"multiple-55","type":"multiple","typeLabel":"多项选择题","number":55,"stem":"雷达可用于探测以下哪些目标？","options":[{"key":"A","text":"飞机"},{"key":"B","text":"轮船"},{"key":"C","text":"水下100米的潜艇"},{"key":"D","text":"人造地球卫星"}],"answer":"ABD","pageStart":13,"pageEnd":13},{"id":"multiple-56","type":"multiple","typeLabel":"多项选择题","number":56,"stem":"维护生物安全应当贯彻总体国家安全观，统筹发展和安全，坚持以人为本、（）的原则。","options":[{"key":"A","text":"风险预防"},{"key":"B","text":"分类管理"},{"key":"C","text":"协同配合"},{"key":"D","text":"经济利益优先"}],"answer":"ABC","pageStart":13,"pageEnd":13},{"id":"multiple-57","type":"multiple","typeLabel":"多项选择题","number":57,"stem":"课程总结四大军事技术发展趋势包括（）。","options":[{"key":"A","text":"无人化与智能化作战"},{"key":"B","text":"高超音速与精确打击能力跃升"},{"key":"C","text":"隐身技术全链扩展"},{"key":"D","text":"信息化与体系作战深度融合"}],"answer":"ABCD","pageStart":13,"pageEnd":13},{"id":"multiple-58","type":"multiple","typeLabel":"多项选择题","number":58,"stem":"现代驱逐舰的主要作战任务包括（）。","options":[{"key":"A","text":"防空"},{"key":"B","text":"反潜"},{"key":"C","text":"反舰"},{"key":"D","text":"对陆攻击（巡航导弹）"}],"answer":"ABCD","pageStart":13,"pageEnd":13},{"id":"multiple-59","type":"multiple","typeLabel":"多项选择题","number":59,"stem":"根据《国防法》，公民的国防义务包括（）。","options":[{"key":"A","text":"依法履行国防义务"},{"key":"B","text":"保卫祖国、抵抗侵略"},{"key":"C","text":"支持和参与国防建设"},{"key":"D","text":"拒绝服兵役"}],"answer":"ABC","pageStart":13,"pageEnd":13},{"id":"multiple-60","type":"multiple","typeLabel":"多项选择题","number":60,"stem":"关于国家安全形势，下列说法正确的有（）。","options":[{"key":"A","text":"国家安全形势是国家在一定时期内所面临的影响和平稳定的外部及内部条件的总和"},{"key":"B","text":"国家安全形势对国防具有直接影响"},{"key":"C","text":"排除对国家安全的威胁、创建良好的国家安全形势，是国防的基本任务"},{"key":"D","text":"国家安全形势固定不变，无需经常进行安全形势判断"}],"answer":"ABC","pageStart":13,"pageEnd":13},{"id":"multiple-61","type":"multiple","typeLabel":"多项选择题","number":61,"stem":"全球卫星导航系统有：（）","options":[{"key":"A","text":"美国的GPS"},{"key":"B","text":"俄罗斯的格洛纳斯"},{"key":"C","text":"欧洲的伽利略"},{"key":"D","text":"中国的北斗"}],"answer":"ABCD","pageStart":14,"pageEnd":14},{"id":"multiple-62","type":"multiple","typeLabel":"多项选择题","number":62,"stem":"维护我国海外利益安全，应当（）。","options":[{"key":"A","text":"以日益提升的综合国力和社会主义制度优势为依托"},{"key":"B","text":"健全相应工作机制"},{"key":"C","text":"深化国际安全合作，强化海外非战争军事行动"},{"key":"D","text":"构建全面的海外安全保护体系"}],"answer":"ABCD","pageStart":14,"pageEnd":14},{"id":"multiple-63","type":"multiple","typeLabel":"多项选择题","number":63,"stem":"课程预判未来战争演进方向有（）。","options":[{"key":"A","text":"全谱化作战"},{"key":"B","text":"无人化"},{"key":"C","text":"超高速化"},{"key":"D","text":"认知化"}],"answer":"ABCD","pageStart":14,"pageEnd":14},{"id":"multiple-64","type":"multiple","typeLabel":"多项选择题","number":64,"stem":"《国防动员法》规定，国防动员实施预案与突发事件应急处置预案应当在（）等方面相互衔接。","options":[{"key":"A","text":"指挥"},{"key":"B","text":"力量使用"},{"key":"C","text":"信息"},{"key":"D","text":"保障"}],"answer":"ABCD","pageStart":14,"pageEnd":14},{"id":"multiple-65","type":"multiple","typeLabel":"多项选择题","number":65,"stem":"以下哪些属于陆战武器平台的发展趋势？","options":[{"key":"A","text":"信息化转型"},{"key":"B","text":"轻型化、快速化"},{"key":"C","text":"无人化"},{"key":"D","text":"增大吨位以加强防护"}],"answer":"ABC","pageStart":14,"pageEnd":14},{"id":"multiple-66","type":"multiple","typeLabel":"多项选择题","number":66,"stem":"我国国防法规体系中的法律主要包括（）。","options":[{"key":"A","text":"国防法"},{"key":"B","text":"兵役法"},{"key":"C","text":"国防动员法"},{"key":"D","text":"人民武装警察法"}],"answer":"ABCD","pageStart":14,"pageEnd":14},{"id":"multiple-67","type":"multiple","typeLabel":"多项选择题","number":67,"stem":"信息化战争的基本特征有（）","options":[{"key":"A","text":"战场空间多维化"},{"key":"B","text":"作战节奏快速化"},{"key":"C","text":"指挥控制智能化"},{"key":"D","text":"武器装备信息化"}],"answer":"ABCD","pageStart":14,"pageEnd":14},{"id":"multiple-68","type":"multiple","typeLabel":"多项选择题","number":68,"stem":"当前，我国周边安全情况比较复杂，主要表现在（）。","options":[{"key":"A","text":"来自海洋方向的威胁逐渐增多"},{"key":"B","text":"陆地方向也有安全隐患"},{"key":"C","text":"非传统安全威胁不断增多"},{"key":"D","text":"周边安全环境总体良好，威胁基本消除"}],"answer":"ABC","pageStart":14,"pageEnd":14},{"id":"multiple-69","type":"multiple","typeLabel":"多项选择题","number":69,"stem":"新时代推进强军事业必须坚持（）。","options":[{"key":"A","text":"政治建军"},{"key":"B","text":"改革强军"},{"key":"C","text":"科技强军、人才强军"},{"key":"D","text":"依法治军"}],"answer":"ABCD","pageStart":14,"pageEnd":14},{"id":"multiple-70","type":"multiple","typeLabel":"多项选择题","number":70,"stem":"关于“忠诚僚机”概念，正确的有（）。","options":[{"key":"A","text":"无人驾驶"},{"key":"B","text":"与有人机协同作战"},{"key":"C","text":"可承担侦察、干扰、攻击任务"},{"key":"D","text":"完全取代有人机"}],"answer":"ABC","pageStart":14,"pageEnd":14},{"id":"multiple-71","type":"multiple","typeLabel":"多项选择题","number":71,"stem":"以下关于国防动员与突发事件应急管理关系的说法，正确的有（）。","options":[{"key":"A","text":"国防动员体系与突发事件应急机制相衔接"},{"key":"B","text":"国防动员实施预案与突发事件应急处置预案应当相互衔接"},{"key":"C","text":"两者在指挥、力量使用、信息和保障等方面应当相互衔接"},{"key":"D","text":"两者是完全相同的制度"}],"answer":"ABC","pageStart":14,"pageEnd":14},{"id":"multiple-72","type":"multiple","typeLabel":"多项选择题","number":72,"stem":"全民国防教育日的设立依据包括（）。","options":[{"key":"A","text":"《中华人民共和国国防教育法》"},{"key":"B","text":"全国人大常委会的决定"},{"key":"C","text":"《中华人民共和国国防法》"},{"key":"D","text":"国务院的决定"}],"answer":"AB","pageStart":14,"pageEnd":14},{"id":"multiple-73","type":"multiple","typeLabel":"多项选择题","number":73,"stem":"电子对抗具有哪些特点（）。","options":[{"key":"A","text":"呈现全面渗透、广泛对抗的态势"},{"key":"B","text":"具有软、硬杀伤的双重战斗功能"},{"key":"C","text":"主要目标是C4ISR系统和防空系统"},{"key":"D","text":"电子对抗技术、战术发展变化迅速"}],"answer":"ABCD","pageStart":15,"pageEnd":15},{"id":"multiple-74","type":"multiple","typeLabel":"多项选择题","number":74,"stem":"我国国防和军队现代化建设“三步走”战略构想，描述正确的有（）。","options":[{"key":"A","text":"2020年基本实现机械化，信息化建设取得重大进展"},{"key":"B","text":"2035年基本实现国防和军队现代化"},{"key":"C","text":"本世纪中叶把人民军队全面建成世界一流军队"},{"key":"D","text":"2027年实现完全智能化作战"}],"answer":"BC","pageStart":15,"pageEnd":15},{"id":"multiple-75","type":"multiple","typeLabel":"多项选择题","number":75,"stem":"2026年新修订的《国防动员法》规定，国家推进先进技术在国防动员中的应用，发展新兴领域国防动员力量。以下属于该法鼓励发展的新兴领域方向的有（）。","options":[{"key":"A","text":"网络空间动员"},{"key":"B","text":"太空动员"},{"key":"C","text":"电磁频谱动员"},{"key":"D","text":"传统武装力量动员"}],"answer":"ABC","pageStart":15,"pageEnd":15},{"id":"multiple-76","type":"multiple","typeLabel":"多项选择题","number":76,"stem":"党的二十大报告提出军队建设要（）。","options":[{"key":"A","text":"机械化信息化智能化融合发展"},{"key":"B","text":"加快军事理论现代化"},{"key":"C","text":"加快武器装备现代化"},{"key":"D","text":"实现建军一百年奋斗目标"}],"answer":"ABCD","pageStart":15,"pageEnd":15},{"id":"multiple-77","type":"multiple","typeLabel":"多项选择题","number":77,"stem":"国防法规与普通法律相比，具有以下特点（）。","options":[{"key":"A","text":"调整对象的特殊性"},{"key":"B","text":"法律效力的优先性"},{"key":"C","text":"处罚措施的严厉性"},{"key":"D","text":"适用范围的一般性"}],"answer":"ABC","pageStart":15,"pageEnd":15},{"id":"multiple-78","type":"multiple","typeLabel":"多项选择题","number":78,"stem":"根据《中华人民共和国兵役法》及高校学生应征入伍相关政策，以下关于大学生士兵优待政策的说法，正确的有（）。","options":[{"key":"A","text":"服役期间保留入学资格或者学籍"},{"key":"B","text":"退出现役后两年内允许入学或者复学"},{"key":"C","text":"退役复学后可享受学费减免优待"},{"key":"D","text":"符合条件的可优先选拔为军官"}],"answer":"ABCD","pageStart":15,"pageEnd":15},{"id":"multiple-79","type":"multiple","typeLabel":"多项选择题","number":79,"stem":"国防动员能力检验评估机制的作用包括（）。","options":[{"key":"A","text":"检验国防动员准备成效"},{"key":"B","text":"评估国防动员潜力"},{"key":"C","text":"发现国防动员工作薄弱环节"},{"key":"D","text":"促进国防动员能力提升"}],"answer":"ABCD","pageStart":15,"pageEnd":15},{"id":"multiple-80","type":"multiple","typeLabel":"多项选择题","number":80,"stem":"以下属于信息化战争中出现的新的作战方式的有（）","options":[{"key":"A","text":"运动战"},{"key":"B","text":"软杀战"},{"key":"C","text":"太空战"},{"key":"D","text":"心理战"}],"answer":"BCD","pageStart":15,"pageEnd":15},{"id":"judgement-1","type":"judgement","typeLabel":"判断题","number":1,"stem":"我国大陆海岸线总长约2.2万千米。（）","options":[],"answer":"×","pageStart":15,"pageEnd":15},{"id":"judgement-2","type":"judgement","typeLabel":"判断题","number":2,"stem":"中华人民共和国奉行进攻性国防政策。（）","options":[],"answer":"×","pageStart":15,"pageEnd":15},{"id":"judgement-3","type":"judgement","typeLabel":"判断题","number":3,"stem":"美国的“战斧”巡航导弹在第二次世界大战中大显身手。","options":[],"answer":"×","pageStart":15,"pageEnd":15},{"id":"judgement-4","type":"judgement","typeLabel":"判断题","number":4,"stem":"政治安全是国家安全的根本，其核心是政权安全和制度安全。（）","options":[],"answer":"√","pageStart":15,"pageEnd":15},{"id":"judgement-5","type":"judgement","typeLabel":"判断题","number":5,"stem":"军事革命只是武器装备的更新换代，不需要改变军事理论与组织体制。（）","options":[],"answer":"×","pageStart":16,"pageEnd":16},{"id":"judgement-6","type":"judgement","typeLabel":"判断题","number":6,"stem":"国防动员只包括武装力量动员，不包括经济动员和人民防空动员。（）","options":[],"answer":"×","pageStart":16,"pageEnd":16},{"id":"judgement-7","type":"judgement","typeLabel":"判断题","number":7,"stem":"信息化作战平台仅指装备有精确制导武器的载具。（）","options":[],"answer":"×","pageStart":16,"pageEnd":16},{"id":"judgement-8","type":"judgement","typeLabel":"判断题","number":8,"stem":"《中华人民共和国国防法》是根据宪法制定的。（）","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-9","type":"judgement","typeLabel":"判断题","number":9,"stem":"信息化战争中仍然需要对突袭目标实施“地毯式”轰炸。","options":[],"answer":"×","pageStart":16,"pageEnd":16},{"id":"judgement-10","type":"judgement","typeLabel":"判断题","number":10,"stem":"军事安全是国家安全诸因素中的首要因素，是维护国家安全的重要托底。（）","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-11","type":"judgement","typeLabel":"判断题","number":11,"stem":"信息技术改变了现代战争的方式和形态。","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-12","type":"judgement","typeLabel":"判断题","number":12,"stem":"普通高等学校的学生在就学期间，必须接受基本军事训练。（）","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-13","type":"judgement","typeLabel":"判断题","number":13,"stem":"F-15战斗机在空战中从未被击落过。（）","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-14","type":"judgement","typeLabel":"判断题","number":14,"stem":"我国陆地与14个国家相接壤，在海上与8个国家相邻或相向。（）","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-15","type":"judgement","typeLabel":"判断题","number":15,"stem":"恩格斯提出：技术进步一旦用于军事目的，会强制引起作战方式的改变甚至变革。（）","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-16","type":"judgement","typeLabel":"判断题","number":16,"stem":"我军歼-11战斗机是引进苏-27技术后国产化的重型战斗机。（）","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-17","type":"judgement","typeLabel":"判断题","number":17,"stem":"我国国防活动实行分散领导，各部门自行其是。（）","options":[],"answer":"×","pageStart":16,"pageEnd":16},{"id":"judgement-18","type":"judgement","typeLabel":"判断题","number":18,"stem":"没有网络安全就没有国家安全，没有信息化就没有现代化。","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-19","type":"judgement","typeLabel":"判断题","number":19,"stem":"传统安全与非传统安全不仅有产生先后、表现形式不同的区分，也有轻重的区分。（）","options":[],"answer":"×","pageStart":16,"pageEnd":16},{"id":"judgement-20","type":"judgement","typeLabel":"判断题","number":20,"stem":"海湾战争被称作世界第一场真正意义上完全成熟的信息战争。（）","options":[],"answer":"×","pageStart":16,"pageEnd":16},{"id":"judgement-21","type":"judgement","typeLabel":"判断题","number":21,"stem":"综合电子信息系统是夺取信息优势、决策优势和全维优势的主要装备。（）","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-22","type":"judgement","typeLabel":"判断题","number":22,"stem":"大学生入伍后，其在高校的学籍将被自动取消。（）","options":[],"answer":"×","pageStart":16,"pageEnd":16},{"id":"judgement-23","type":"judgement","typeLabel":"判断题","number":23,"stem":"航空母舰的飞行甲板是最薄弱且最重要的部位之一。（）","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-24","type":"judgement","typeLabel":"判断题","number":24,"stem":"国防教育只在军队中开展，普通公民不需要接受国防教育。（）","options":[],"answer":"×","pageStart":16,"pageEnd":16},{"id":"judgement-25","type":"judgement","typeLabel":"判断题","number":25,"stem":"美军在越南战争中使用的精确制导武器“宝石路”采用的是激光制导技术。","options":[],"answer":"√","pageStart":16,"pageEnd":16},{"id":"judgement-26","type":"judgement","typeLabel":"判断题","number":26,"stem":"国土安全是国家安全的核心内容，是国家利益的最高表现形式之一。（）","options":[],"answer":"√","pageStart":16,"pageEnd":17},{"id":"judgement-27","type":"judgement","typeLabel":"判断题","number":27,"stem":"无人系统就是完全不需要人参与，全程自主进行作战。（）","options":[],"answer":"×","pageStart":17,"pageEnd":17},{"id":"judgement-28","type":"judgement","typeLabel":"判断题","number":28,"stem":"退役大学生士兵参加全国硕士研究生招生考试，初试总分可以加15分。（）","options":[],"answer":"×","pageStart":17,"pageEnd":17},{"id":"judgement-29","type":"judgement","typeLabel":"判断题","number":29,"stem":"所有主战坦克都采用有人炮塔设计。（）","options":[],"answer":"×","pageStart":17,"pageEnd":17},{"id":"judgement-30","type":"judgement","typeLabel":"判断题","number":30,"stem":"体系对抗理论中，把作战双方看作系统，既要优化己方系统运行，也要破坏敌方系统运转。（）","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-31","type":"judgement","typeLabel":"判断题","number":31,"stem":"国防动员经费按照统一管理的原则，全部列入中央财政预算。（）","options":[],"answer":"×","pageStart":17,"pageEnd":17},{"id":"judgement-32","type":"judgement","typeLabel":"判断题","number":32,"stem":"电子战飞机只能进行干扰，不具备攻击能力。（）","options":[],"answer":"×","pageStart":17,"pageEnd":17},{"id":"judgement-33","type":"judgement","typeLabel":"判断题","number":33,"stem":"全民国防教育日是每年九月的第三个星期六。（）","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-34","type":"judgement","typeLabel":"判断题","number":34,"stem":"无人化兵器登上战争舞台，必将对传统的军事思想、作战理论、作战样式、军事组织结构和武器装备发展等带来一系列新的变革和挑战。","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-35","type":"judgement","typeLabel":"判断题","number":35,"stem":"网络空间是经济社会发展新支柱和国家安全新领域，已成为世界强国竞相争夺的战略制高点。（）","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-36","type":"judgement","typeLabel":"判断题","number":36,"stem":"美国拥有大规模常设阅兵传统，阅兵是美国传递威慑信号最主要方式。（）","options":[],"answer":"×","pageStart":17,"pageEnd":17},{"id":"judgement-37","type":"judgement","typeLabel":"判断题","number":37,"stem":"信息战作战形式包含电子战、情报战、网络战、心理舆论战等。（）","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-38","type":"judgement","typeLabel":"判断题","number":38,"stem":"大学生士兵退役后复学，不可以申请转专业。（）","options":[],"answer":"×","pageStart":17,"pageEnd":17},{"id":"judgement-39","type":"judgement","typeLabel":"判断题","number":39,"stem":"运输机分为战略运输机和战术运输机两类。（）","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-40","type":"judgement","typeLabel":"判断题","number":40,"stem":"我国福建舰满载排水量超过8万吨，采用电磁弹射。（）","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-41","type":"judgement","typeLabel":"判断题","number":41,"stem":"学校国防教育是全民国防教育的基础。（）","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-42","type":"judgement","typeLabel":"判断题","number":42,"stem":"国防法规只包括法律，不包括行政法规和规章。（）","options":[],"answer":"×","pageStart":17,"pageEnd":17},{"id":"judgement-43","type":"judgement","typeLabel":"判断题","number":43,"stem":"在信息化战争中，信息优势取代火力、机动力成为衡量双方力量优劣的首要标志。","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-44","type":"judgement","typeLabel":"判断题","number":44,"stem":"新兴领域的国家安全主要包括太空安全、深海安全、极地安全和核安全。（）","options":[],"answer":"×","pageStart":17,"pageEnd":17},{"id":"judgement-45","type":"judgement","typeLabel":"判断题","number":45,"stem":"公民拒绝履行国防义务的，依法追究法律责任。（）","options":[],"answer":"√","pageStart":17,"pageEnd":17},{"id":"judgement-46","type":"judgement","typeLabel":"判断题","number":46,"stem":"学费补偿、国家助学贷款代偿以及学费减免标准，本专科生每生每年最高不超过25000元。（）","options":[],"answer":"×","pageStart":17,"pageEnd":18},{"id":"judgement-47","type":"judgement","typeLabel":"判断题","number":47,"stem":"坦克的稳像式火控系统仅用于夜间作战。（）","options":[],"answer":"×","pageStart":18,"pageEnd":18},{"id":"judgement-48","type":"judgement","typeLabel":"判断题","number":48,"stem":"信息化战争战场空间广阔的特征表现在陆地、海洋、空中的三维空间。","options":[],"answer":"×","pageStart":18,"pageEnd":18},{"id":"judgement-49","type":"judgement","typeLabel":"判断题","number":49,"stem":"社会安全是国家安全的重要组成部分，直接影响人民群众的幸福感和满意度，维护社会安全是国家改革发展的重要保障。（）","options":[],"answer":"√","pageStart":18,"pageEnd":18},{"id":"judgement-50","type":"judgement","typeLabel":"判断题","number":50,"stem":"新时代国防和军队建设是以习近平强军思想作为指导思想。（）","options":[],"answer":"√","pageStart":18,"pageEnd":18},{"id":"judgement-51","type":"judgement","typeLabel":"判断题","number":51,"stem":"兵役制度只包括义务兵役，不包括志愿兵役。（）","options":[],"answer":"×","pageStart":18,"pageEnd":18},{"id":"judgement-52","type":"judgement","typeLabel":"判断题","number":52,"stem":"深海是深度超过500米的海洋区域，空间广大，蕴藏着人类可持续发展所必需的资源，具有较强的军事价值。（）","options":[],"answer":"√","pageStart":18,"pageEnd":18},{"id":"judgement-53","type":"judgement","typeLabel":"判断题","number":53,"stem":"军民融合发展是兴国之举、强军之策。（）","options":[],"answer":"√","pageStart":18,"pageEnd":18},{"id":"judgement-54","type":"judgement","typeLabel":"判断题","number":54,"stem":"我军规定正常排水量500吨以上的水面舰艇称为“舰”，500吨以下的称为“艇”。（）","options":[],"answer":"√","pageStart":18,"pageEnd":18},{"id":"judgement-55","type":"judgement","typeLabel":"判断题","number":55,"stem":"国防教育是增强民族凝聚力、提高全民素质的重要途径。（）","options":[],"answer":"√","pageStart":18,"pageEnd":18},{"id":"judgement-56","type":"judgement","typeLabel":"判断题","number":56,"stem":"信息化战争不再是核威慑下的高技术常规战争。","options":[],"answer":"×","pageStart":18,"pageEnd":18},{"id":"judgement-57","type":"judgement","typeLabel":"判断题","number":57,"stem":"国防动员工作坚持中国共产党的领导，贯彻习近平强军思想。（）","options":[],"answer":"√","pageStart":18,"pageEnd":18},{"id":"judgement-58","type":"judgement","typeLabel":"判断题","number":58,"stem":"全日制在校退役士兵学生全部享受本专科生国家助学金。（）","options":[],"answer":"√","pageStart":18,"pageEnd":18},{"id":"judgement-59","type":"judgement","typeLabel":"判断题","number":59,"stem":"国防动员只适用于战争状态，不适用于非战争军事行动。（）","options":[],"answer":"×","pageStart":18,"pageEnd":18},{"id":"judgement-60","type":"judgement","typeLabel":"判断题","number":60,"stem":"国家的主权、统一、领土完整、安全和发展利益遭受直接威胁必须立即采取应对措施时，国务院、中央军事委员会可以根据应急处置的需要，采取国防动员措施。（）","options":[],"answer":"√","pageStart":18,"pageEnd":18}]}</script>
+<script>
+(function () {
+  "use strict";
+
+  var DATA = JSON.parse(document.getElementById("bank-data").textContent);
+  var TYPE = {
+    single: { label: "单项选择题", short: "单选", order: 1 },
+    multiple: { label: "多项选择题", short: "多选", order: 2 },
+    judgement: { label: "判断题", short: "判断", order: 3 }
+  };
+
+  function normalize(text) {
+    return text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  }
+
+  function normalizedWithMap(text) {
+    var norm = "", map = [];
+    for (var i = 0; i < text.length; i++) {
+      var folded = text[i].normalize("NFKC").toLowerCase();
+      for (var j = 0; j < folded.length; j++) {
+        if (/[\p{L}\p{N}]/u.test(folded[j])) {
+          norm += folded[j];
+          map.push(i);
+        }
+      }
+    }
+    return { norm: norm, map: map };
+  }
+
+  var questions = DATA.questions.map(function (q) {
+    var optionTexts = (q.options || []).map(function (option) { return option.text; });
+    q._stemNorm = normalize(q.stem);
+    q._optionNorms = optionTexts.map(normalize);
+    q._haystack = q._stemNorm + "\u0001" + q._optionNorms.join("\u0001");
+    return q;
+  });
+
+  var el = {
+    query: document.getElementById("queryInput"),
+    clearQuery: document.getElementById("clearQuery"),
+    typeTabs: document.getElementById("typeTabs"),
+    number: document.getElementById("numberFilter"),
+    reset: document.getElementById("resetBtn"),
+    examples: document.getElementById("examples"),
+    welcome: document.getElementById("welcome"),
+    resultArea: document.getElementById("resultArea"),
+    summary: document.getElementById("resultSummary"),
+    list: document.getElementById("resultList")
+  };
+
+  var state = { query: "", type: "all", number: null };
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function tokenize(query) {
+    return query.split(/[\s,，、;；]+/).map(normalize).filter(Boolean);
+  }
+
+  function countOccurrences(haystack, needle) {
+    if (!needle) return 0;
+    var count = 0, index = 0;
+    while ((index = haystack.indexOf(needle, index)) !== -1) {
+      count++;
+      index += needle.length;
+    }
+    return count;
+  }
+
+  function highlight(text, tokens) {
+    if (!tokens.length) return escapeHtml(text);
+    var normalized = normalizedWithMap(text);
+    var ranges = [];
+    tokens.forEach(function (token) {
+      var from = 0, index;
+      while ((index = normalized.norm.indexOf(token, from)) !== -1) {
+        ranges.push([normalized.map[index], normalized.map[index + token.length - 1] + 1]);
+        from = index + token.length;
+      }
+    });
+    if (!ranges.length) return escapeHtml(text);
+    ranges.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    var merged = [];
+    ranges.forEach(function (range) {
+      var last = merged[merged.length - 1];
+      if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]);
+      else merged.push(range.slice());
+    });
+    var out = "", cursor = 0;
+    merged.forEach(function (range) {
+      out += escapeHtml(text.slice(cursor, range[0]));
+      out += '<mark>' + escapeHtml(text.slice(range[0], range[1])) + "</mark>";
+      cursor = range[1];
+    });
+    return out + escapeHtml(text.slice(cursor));
+  }
+
+  function matchScore(q, tokens) {
+    var score = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      var token = tokens[i];
+      var stemHits = countOccurrences(q._stemNorm, token);
+      var optionHits = 0;
+      q._optionNorms.forEach(function (option) { optionHits += countOccurrences(option, token); });
+      if (!stemHits && !optionHits) return -1;
+      if (stemHits) score += 140 + Math.min(stemHits, 4) * 24;
+      if (optionHits) score += 24 + Math.min(optionHits, 4) * 5;
+    }
+    var phrase = tokens.join("");
+    if (tokens.length > 1 && q._stemNorm.indexOf(phrase) !== -1) score += 320;
+    if (q._stemNorm === phrase) score += 1200;
+    else if (q._stemNorm.indexOf(phrase) === 0) score += 170;
+    return score;
+  }
+
+  function sourceText(q) {
+    if (q.pageStart === q.pageEnd) return "原卷第 " + q.pageStart + " 页";
+    return "原卷第 " + q.pageStart + "–" + q.pageEnd + " 页";
+  }
+
+  function optionsHtml(q, tokens) {
+    if (!q.options || !q.options.length) return "";
+    return '<ul class="options" aria-label="选项">' + q.options.map(function (option) {
+      return '<li class="option"><span class="option-letter" aria-hidden="true">' + escapeHtml(option.key) +
+        '</span><span><span class="sr-only">' + escapeHtml(option.key) + "．</span>" +
+        highlight(option.text, tokens) + "</span></li>";
+    }).join("") + "</ul>";
+  }
+
+  function cardHtml(q, tokens) {
+    var meta = TYPE[q.type];
+    var answer = q.answer.split("").join(" ");
+    return '<article class="q-card" role="listitem" data-type="' + q.type + '" data-id="' + q.id + '">' +
+      '<div class="card-head"><div class="card-head-left">' +
+        '<span class="badge ' + q.type + '">' + meta.label + '</span>' +
+        '<span class="question-no">第 ' + q.number + ' 题</span></div>' +
+        '<span class="source-page">' + sourceText(q) + "</span></div>" +
+      '<p class="stem">' + highlight(q.stem, tokens) + "</p>" +
+      optionsHtml(q, tokens) +
+      '<div class="card-foot">' +
+        '<button class="answer-toggle" type="button" aria-expanded="true" aria-controls="answer-' + q.id + '">' +
+          '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>' +
+          '<span class="toggle-text">收起参考答案</span></button>' +
+        '<button class="copy-btn" type="button">复制题目</button>' +
+      "</div>" +
+      '<div class="answer-panel" id="answer-' + q.id + '">' +
+        '<span class="answer-caption">原卷参考答案</span>' +
+        '<strong class="answer-code">' + escapeHtml(answer) + "</strong>" +
+        '<span class="answer-origin">扫描件标注 · 未重新作答</span>' +
+      "</div></article>";
+  }
+
+  function conditionSummary(tokens) {
+    var parts = [];
+    if (state.query.trim()) parts.push("关键词 “" + state.query.trim() + "”");
+    if (state.type !== "all") parts.push(TYPE[state.type].label);
+    if (state.number !== null) parts.push("题号 " + state.number);
+    if (tokens.length > 1) parts.push("多词同时匹配");
+    return parts.join(" · ");
+  }
+
+  function render() {
+    var tokens = tokenize(state.query);
+    var active = Boolean(tokens.length || state.type !== "all" || state.number !== null);
+    el.clearQuery.hidden = !state.query;
+    el.reset.disabled = !active;
+    Array.prototype.forEach.call(el.typeTabs.querySelectorAll(".type-tab"), function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-type") === state.type ? "true" : "false");
+    });
+    el.number.max = state.type === "single" ? "100" : state.type === "multiple" ? "80" : state.type === "judgement" ? "60" : "100";
+
+    if (!active) {
+      el.welcome.hidden = false;
+      el.resultArea.hidden = true;
+      el.list.innerHTML = "";
+      return;
+    }
+    el.welcome.hidden = true;
+    el.resultArea.hidden = false;
+
+    var matches = [];
+    questions.forEach(function (q) {
+      if (state.type !== "all" && q.type !== state.type) return;
+      if (state.number !== null && q.number !== state.number) return;
+      var score = tokens.length ? matchScore(q, tokens) : 0;
+      if (score < 0) return;
+      matches.push({ q: q, score: score });
+    });
+    matches.sort(function (a, b) {
+      return b.score - a.score || TYPE[a.q.type].order - TYPE[b.q.type].order || a.q.number - b.q.number;
+    });
+
+    var caption = conditionSummary(tokens);
+    el.summary.innerHTML = "找到 <strong>" + matches.length + "</strong> 道题" + (caption ? " · " + escapeHtml(caption) : "");
+    if (!matches.length) {
+      el.list.innerHTML = '<div class="no-results"><span class="no-results-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l4.6 4.6M8.2 10.8h5.2"/></svg></span><h3>没有找到匹配的题目</h3><p>试试减少关键词、换一种说法，或清除题型和题号筛选后再搜索。</p></div>';
+      return;
+    }
+    el.list.innerHTML = matches.map(function (entry) { return cardHtml(entry.q, tokens); }).join("");
+  }
+
+  el.query.addEventListener("input", function () {
+    state.query = el.query.value;
+    render();
+  });
+  el.query.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && el.query.value) {
+      event.preventDefault();
+      state.query = "";
+      el.query.value = "";
+      render();
+    }
+  });
+  el.clearQuery.addEventListener("click", function () {
+    state.query = "";
+    el.query.value = "";
+    render();
+    el.query.focus();
+  });
+  el.typeTabs.addEventListener("click", function (event) {
+    var button = event.target.closest(".type-tab");
+    if (!button) return;
+    state.type = button.getAttribute("data-type");
+    render();
+  });
+  el.number.addEventListener("input", function () {
+    var value = el.number.value.trim();
+    state.number = value === "" ? null : Math.max(1, Math.floor(Number(value)));
+    if (value !== "" && !Number.isFinite(state.number)) state.number = null;
+    render();
+  });
+  el.examples.addEventListener("click", function (event) {
+    var button = event.target.closest(".example-chip");
+    if (!button) return;
+    state.query = button.getAttribute("data-query");
+    el.query.value = state.query;
+    render();
+    el.query.focus();
+  });
+  el.reset.addEventListener("click", function () {
+    state.query = "";
+    state.type = "all";
+    state.number = null;
+    el.query.value = "";
+    el.number.value = "";
+    render();
+    el.query.focus();
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  el.list.addEventListener("click", function (event) {
+    var toggle = event.target.closest(".answer-toggle");
+    if (toggle) {
+      var card = toggle.closest(".q-card");
+      var panel = card.querySelector(".answer-panel");
+      var opening = panel.hidden;
+      panel.hidden = !opening;
+      toggle.setAttribute("aria-expanded", opening ? "true" : "false");
+      toggle.querySelector(".toggle-text").textContent = opening ? "收起参考答案" : "查看原卷参考答案";
+      return;
+    }
+    var copyButton = event.target.closest(".copy-btn");
+    if (copyButton) {
+      var qcard = copyButton.closest(".q-card");
+      var q = questions.find(function (item) { return item.id === qcard.getAttribute("data-id"); });
+      if (!q) return;
+      var lines = [TYPE[q.type].label + " 第 " + q.number + " 题", q.stem];
+      (q.options || []).forEach(function (option) { lines.push(option.key + "．" + option.text); });
+      lines.push("（原卷 " + sourceText(q) + "）");
+      var originalLabel = copyButton.textContent;
+      copyText(lines.join("\n")).then(function (ok) {
+        copyButton.textContent = ok ? "已复制" : "复制失败";
+        window.setTimeout(function () { copyButton.textContent = originalLabel; }, 1500);
+      });
+    }
+  });
+
+  window.addEventListener("keydown", function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      el.query.focus();
+      el.query.select();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
